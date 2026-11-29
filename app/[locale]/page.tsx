@@ -4,6 +4,8 @@ import { isLocale, localeInfo, type Locale } from "@/lib/i18n";
 import HeroSlider from "@/components/HeroSlider";
 import { ReelsStrip } from "@/components/Reels";
 import NewsSection from "@/components/NewsSection";
+import { FaqSection } from "@/components/Faq";
+import { faqText } from "@/lib/faqShared";
 import KeyDates from "@/components/KeyDates";
 import { calendarText } from "@/lib/calendarShared";
 import DownloadsSection from "@/components/DownloadsSection";
@@ -188,6 +190,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </div>
       </section>
+
+      {/* Frequently asked questions */}
+      <FaqSection t={faqText[locale]} locale={locale} />
 
       {/* Downloads */}
       <DownloadsSection t={downloadsText[locale]} locale={locale} />

@@ -22,6 +22,9 @@ import { createEntry, deleteEntry, updateEntry } from "@/lib/calendar";
 import { CAL_KINDS, type CalKind } from "@/lib/calendarShared";
 import { deleteCandidate, deleteJob, saveJob, updateCandidate } from "@/lib/careers";
 import { deleteMessage, updateMessage } from "@/lib/messages";
+import { createFaq, deleteFaq, listFaqs, moveFaq, updateFaq } from "@/lib/faqs";
+import { FAQ_CATS, type FaqCat } from "@/lib/faqShared";
+import enDict from "@/content/en";
 import { MSG_STATUSES, type MsgStatus } from "@/lib/contactShared";
 import { CAND_STATUSES, JOB_AREAS, JOB_TYPES, type CandStatus, type JobArea, type JobType } from "@/lib/careersShared";
 import { createTestimonial, deleteTestimonial, moveTestimonial, updateTestimonial } from "@/lib/testimonials";
@@ -351,4 +354,45 @@ export async function removeMessage(formData: FormData) {
   await deleteMessage(Number(formData.get("id")));
   revalidatePath("/admin/messages");
   redirect("/admin/messages?deleted=1");
+}
+
+export async function saveFaq(formData: FormData) {
+  await requireAdmin();
+  const get = (k: string, max: number) => String(formData.get(k) ?? "").trim().slice(0, max);
+  const question = get("question", 300), answer = get("answer", 3000), cat = get("category", 20);
+  if (!question || !answer) redirect("/admin/faqs?error=1");
+  const data = { question, answer, category: ((FAQ_CATS as readonly string[]).includes(cat) ? cat : "general") as FaqCat, published: formData.get("published") === "on", show_on_home: formData.get("showOnHome") === "on" };
+  const id = Number(formData.get("id"));
+  if (id) await updateFaq(id, data);
+  else await createFaq(data);
+  revalidatePath("/admin/faqs");
+  redirect(`/admin/faqs?${id ? "saved" : "added"}=1`);
+}
+
+export async function removeFaq(formData: FormData) {
+  await requireAdmin();
+  await deleteFaq(Number(formData.get("id")));
+  revalidatePath("/admin/faqs");
+  redirect("/admin/faqs?deleted=1");
+}
+
+export async function reorderFaq(formData: FormData) {
+  await requireAdmin();
+  await moveFaq(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
+  revalidatePath("/admin/faqs");
+  redirect("/admin/faqs");
+}
+
+/** Copies the admissions questions that ship with the website (English) into the list, so staff can edit them. */
+export async function importBuiltinFaqs() {
+  await requireAdmin();
+  const have = new Set((await listFaqs()).map((f) => f.question));
+  let added = 0;
+  for (const b of enDict.admissions.faqs) {
+    if (have.has(b.q)) continue;
+    await createFaq({ question: b.q, answer: b.a, category: "admissions", published: true, show_on_home: true });
+    added++;
+  }
+  revalidatePath("/admin/faqs");
+  redirect(`/admin/faqs?added=${added}`);
 }

@@ -94,3 +94,10 @@ Posts are managed at `/admin/news` (news or event, title, date, summary, full te
 ## Contact form and messages
 
 The Contact page has a form (name, mobile, optional email, topic, campus, message) that saves to the database; staff read and manage messages at `/admin/messages` (filter by status/topic/campus, reply by WhatsApp/phone/email links, status, internal note, delete). The form is shown only when `DATABASE_URL` is set. Includes validation, a honeypot and a rate limit.
+
+## FAQs
+
+- **Public:** `/faq` (search box, questions grouped by category, FAQPage structured data for Google), a short section on the home page, and the admissions questions on the Admissions page.
+- **Admin:** `/admin/faqs` — add, edit, hide, reorder and delete questions; choose a category (Admissions, Academics, Fees, School life & parents, General) and tick "Also show on the home page" (up to five appear there).
+- Until staff add their first question, the site shows the five built-in admissions questions (translated). "Copy the built-in questions into my list" imports them (in English) for editing. Once the list has entries, visitors in every language see exactly what staff typed.
+- Code: `lib/faqs.ts` (table `faqs`), `lib/faqShared.ts`, `components/Faq.tsx`, `app/api/faqs`.

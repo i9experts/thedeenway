@@ -4,6 +4,9 @@ import { fees } from "@/lib/site";
 import { publicDocs } from "@/lib/downloads";
 import { downloadsText } from "@/lib/downloadsShared";
 import DocList from "@/components/DocList";
+import { publicFaqs } from "@/lib/faqs";
+import { faqText } from "@/lib/faqShared";
+import { FaqItems } from "@/components/Faq";
 import { money } from "@/lib/format";
 import { Arrow, Check, DownloadIcon, PageHero, Section, SectionHead } from "@/components/blocks";
 
@@ -16,6 +19,10 @@ export default async function Admissions(props: LocaleParams) {
   const { locale, t, p } = await load(props);
   const a = t.admissions;
   const allDocs = await publicDocs(t.downloadNames);
+  // Admissions questions from the admin panel; if staff filed none under Admissions, the first few of any category.
+  const allFaqs = await publicFaqs(a.faqs);
+  const admFaqs = allFaqs.filter((f) => f.category === "admissions");
+  const faqs = admFaqs.length > 0 ? admFaqs : allFaqs.slice(0, 6);
   const admissionDocs = allDocs.filter((d) => d.category === "admissions");
   const docs = admissionDocs.length > 0 ? admissionDocs : allDocs;
 
@@ -107,25 +114,20 @@ export default async function Admissions(props: LocaleParams) {
       </Section>
 
       {/* FAQ */}
+      {faqs.length > 0 && (
       <Section tint id="faq">
         <div className="mx-auto max-w-3xl">
           <SectionHead title={a.faqTitle} center />
-          <div className="mt-10 divide-y divide-line rounded-[var(--radius-card)] border border-line bg-white">
-            {a.faqs.map((f) => (
-              <details key={f.q} className="faq group p-5 sm:p-6">
-                <summary className="flex items-start justify-between gap-4 text-lg font-semibold text-forest-900">
-                  {f.q}
-                  <span className="faq-icon mt-1 text-2xl leading-none text-gold-600 transition-transform" aria-hidden="true">+</span>
-                </summary>
-                <p className="mt-3 text-muted">{f.a}</p>
-              </details>
-            ))}
-          </div>
+          <div className="mt-10"><FaqItems list={faqs} /></div>
           <div className="mt-10 text-center">
-            <Link href={p("/admissions/apply")} className="btn btn-primary">{t.common.applyNow} <Arrow /></Link>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link href={p("/admissions/apply")} className="btn btn-primary">{t.common.applyNow} <Arrow /></Link>
+              <Link href={p("/faq")} className="btn btn-ghost">{faqText[locale].viewAll}</Link>
+            </div>
           </div>
         </div>
       </Section>
+      )}
     </>
   );
 }
