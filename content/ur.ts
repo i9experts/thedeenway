@@ -345,7 +345,7 @@ const ur: Dict = {
         { label: "ملازمتیں", desc: "ہمارے ساتھ کام کریں", href: "/careers" },
         { label: "وژن", desc: "مقصد، ایمان اور خدمت", href: "/about#vision" },
         { label: "مشن", desc: "ہمہ جہت اور متوازن تعلیم", href: "/about#mission" },
-        { label: "کیمپس کی سہولیات", desc: "کلاس روم، لیبز، لائبریری", href: "/about#facilities" },
+        { label: "کیمپس کی سہولیات", desc: "کلاس روم، لیبز، لائبریری", href: "/facilities" },
         { label: "حفاظت اور دیکھ بھال", desc: "بچوں کی حفاظت کیسے کرتے ہیں", href: "/about#safety" },
       ],
     },

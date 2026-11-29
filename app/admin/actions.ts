@@ -25,6 +25,7 @@ import { deleteMessage, updateMessage } from "@/lib/messages";
 import { createFaq, deleteFaq, listFaqs, moveFaq, updateFaq } from "@/lib/faqs";
 import { FAQ_CATS, type FaqCat } from "@/lib/faqShared";
 import enDict from "@/content/en";
+import { createFacility, deleteFacility, listFacilities, moveFacility } from "@/lib/facilities";
 import { createLife, deleteLife, listLife, moveLife } from "@/lib/life";
 import { BUILTIN_LIFE_CATS } from "@/lib/lifeShared";
 import { deleteAchievement } from "@/lib/achievements";
@@ -465,4 +466,33 @@ export async function importBuiltinLife() {
   }
   revalidatePath("/admin/student-life");
   redirect(`/admin/student-life?added=${added}`);
+}
+
+export async function removeFacility(formData: FormData) {
+  await requireAdmin();
+  const gone = await deleteFacility(Number(formData.get("id")));
+  if (gone?.photo.startsWith("/media/")) await removeUpload(gone.photo);
+  revalidatePath("/admin/facilities");
+  redirect("/admin/facilities?deleted=1");
+}
+
+export async function reorderFacility(formData: FormData) {
+  await requireAdmin();
+  await moveFacility(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
+  revalidatePath("/admin/facilities");
+  redirect("/admin/facilities");
+}
+
+/** Copies the four facilities that ship with the website (English) into the list, so staff can edit them. */
+export async function importBuiltinFacilities() {
+  await requireAdmin();
+  const have = new Set((await listFacilities()).map((x) => x.title));
+  let added = 0;
+  for (const b of enDict.about.facilities) {
+    if (have.has(b.title)) continue;
+    await createFacility({ title: b.title, body: b.text, campus: null, photo: `site:${b.image}`, published: true });
+    added++;
+  }
+  revalidatePath("/admin/facilities");
+  redirect(`/admin/facilities?added=${added}`);
 }

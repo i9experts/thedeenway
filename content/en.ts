@@ -343,7 +343,7 @@ const en = {
         { label: "Careers", desc: "Work with us", href: "/careers" },
         { label: "Vision", desc: "Purpose, faith and service", href: "/about#vision" },
         { label: "Mission", desc: "Holistic, balanced education", href: "/about#mission" },
-        { label: "Campus facilities", desc: "Classrooms, labs, library", href: "/about#facilities" },
+        { label: "Campus facilities", desc: "Classrooms, labs, library", href: "/facilities" },
         { label: "Safety & care", desc: "How we keep children safe", href: "/about#safety" },
       ],
     },

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { logout } from "@/app/admin/actions";
 
-export default function AdminShell({ children, signedIn = false, tab, newApplications = 0 }: { children: React.ReactNode; signedIn?: boolean; tab?: "reels" | "admissions" | "people" | "testimonials" | "news" | "gallery" | "downloads" | "calendar" | "careers" | "messages" | "faqs" | "alumni" | "achievements" | "life"; newApplications?: number }) {
+export default function AdminShell({ children, signedIn = false, tab, newApplications = 0 }: { children: React.ReactNode; signedIn?: boolean; tab?: "reels" | "admissions" | "people" | "testimonials" | "news" | "gallery" | "downloads" | "calendar" | "careers" | "messages" | "faqs" | "alumni" | "achievements" | "life" | "facilities"; newApplications?: number }) {
   const link = (active: boolean) => `rounded-full px-4 py-1.5 text-sm font-semibold ${active ? "bg-forest-800 text-white" : "text-forest-900 hover:bg-cream"}`;
   return (
     <div className="min-h-screen">
@@ -25,6 +25,7 @@ export default function AdminShell({ children, signedIn = false, tab, newApplica
               <Link href="/admin/careers" className={link(tab === "careers")} aria-current={tab === "careers" ? "page" : undefined}>Careers</Link>
               <Link href="/admin/faqs" className={link(tab === "faqs")} aria-current={tab === "faqs" ? "page" : undefined}>FAQs</Link>
               <Link href="/admin/student-life" className={link(tab === "life")} aria-current={tab === "life" ? "page" : undefined}>Student life</Link>
+              <Link href="/admin/facilities" className={link(tab === "facilities")} aria-current={tab === "facilities" ? "page" : undefined}>Facilities</Link>
               <Link href="/admin/achievements" className={link(tab === "achievements")} aria-current={tab === "achievements" ? "page" : undefined}>Achievements</Link>
               <Link href="/admin/alumni" className={link(tab === "alumni")} aria-current={tab === "alumni" ? "page" : undefined}>Alumni</Link>
               <Link href="/admin/people" className={link(tab === "people")} aria-current={tab === "people" ? "page" : undefined}>People</Link>

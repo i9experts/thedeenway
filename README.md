@@ -121,3 +121,10 @@ The Contact page has a form (name, mobile, optional email, topic, campus, messag
 - **Admin:** `/admin/student-life` — add, edit, hide, reorder and delete; upload a photo or pick one of the website's own photos.
 - Until staff add their first activity, the site shows the four built-in activities (translated). "Copy the built-in activities into my list" imports them (in English) for editing.
 - Code: `lib/life.ts` (table `life_items`), `lib/lifeShared.ts`, `components/Life.tsx`, `app/api/student-life`, `app/admin/student-life/save`.
+
+## Facilities
+
+- **Public:** `/facilities` — campus facilities as photo cards, with a campus filter when some facilities belong to one campus only. The About page shows the first four with a link to the full page.
+- **Admin:** `/admin/facilities` — add, edit, hide, reorder and delete; mark a facility as "all campuses" or one campus; upload a photo or pick one of the website's own photos.
+- Until staff add their first facility, the site shows the four built-in facilities (translated). "Copy the built-in facilities into my list" imports them (in English) for editing.
+- Code: `lib/facilities.ts` (table `facilities`), `lib/facilitiesShared.ts`, `components/Facilities.tsx`, `app/admin/facilities/save`.

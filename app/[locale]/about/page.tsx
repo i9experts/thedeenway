@@ -1,11 +1,18 @@
 import Link from "next/link";
 import { load, pageMeta, type LocaleParams } from "@/lib/page";
+import { publicFacilities } from "@/lib/facilities";
+import { facilitiesText } from "@/lib/facilitiesShared";
+import { FacilityCard } from "@/components/Facilities";
 import { Check, PageHero, Photo, Section, SectionHead, Star } from "@/components/blocks";
 
 export const generateMetadata = pageMeta("/about", (t) => ({ title: t.nav.about, description: t.about.lead }));
 
+// Rendered per request so facilities edited in the admin panel appear straight away.
+export const dynamic = "force-dynamic";
+
 export default async function About(props: LocaleParams) {
-  const { t, p } = await load(props);
+  const { t, p, locale } = await load(props);
+  const facilities = await publicFacilities(t.about.facilities);
   const a = t.about;
 
   return (
@@ -54,19 +61,10 @@ export default async function About(props: LocaleParams) {
       {/* Facilities */}
       <Section id="facilities">
         <SectionHead title={a.facilitiesTitle} />
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
-          {a.facilities.map((f) => (
-            <article key={f.title} className="card overflow-hidden">
-              <div className="aspect-[16/9] overflow-hidden">
-                <Photo name={f.image} alt="" className="!rounded-none" />
-              </div>
-              <div className="p-6">
-                <h3 className="text-2xl font-semibold">{f.title}</h3>
-                <p className="mt-2 text-muted">{f.text}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+        <ul className="mt-10 grid gap-6 sm:grid-cols-2">
+          {facilities.slice(0, 4).map((f) => <li key={f.key}><FacilityCard f={f} campusNames={t.campusNames} /></li>)}
+        </ul>
+        <div className="mt-8"><Link href={p("/facilities")} className="btn btn-ghost">{facilitiesText[locale].viewAll}</Link></div>
       </Section>
 
       {/* Safety */}

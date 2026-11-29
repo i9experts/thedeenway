@@ -345,7 +345,7 @@ const ar: Dict = {
         { label: "الوظائف", desc: "اعمل معنا", href: "/careers" },
         { label: "الرؤية", desc: "الغاية والإيمان والخدمة", href: "/about#vision" },
         { label: "الرسالة", desc: "تعليم شامل ومتوازن", href: "/about#mission" },
-        { label: "المرافق", desc: "الفصول والمختبرات والمكتبة", href: "/about#facilities" },
+        { label: "المرافق", desc: "الفصول والمختبرات والمكتبة", href: "/facilities" },
         { label: "السلامة والرعاية", desc: "كيف نحمي أطفالنا", href: "/about#safety" },
       ],
     },
