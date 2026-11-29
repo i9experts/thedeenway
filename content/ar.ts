@@ -340,6 +340,7 @@ const ar: Dict = {
         { label: "المؤسس", desc: "عتيق الرحمن أيوبي", href: "/about/founder" },
         { label: "فريق القيادة", desc: "من يقودون المدرسة", href: "/about/leadership" },
         { label: "الهيئة التعليمية", desc: "معلمونا", href: "/about/faculty" },
+        { label: "الخريجون", desc: "طلابنا السابقون", href: "/alumni" },
         { label: "الوظائف", desc: "اعمل معنا", href: "/careers" },
         { label: "الرؤية", desc: "الغاية والإيمان والخدمة", href: "/about#vision" },
         { label: "الرسالة", desc: "تعليم شامل ومتوازن", href: "/about#mission" },

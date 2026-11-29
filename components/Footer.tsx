@@ -3,6 +3,7 @@ import type { Locale } from "@/lib/i18n";
 import type { Dict } from "@/content/en";
 import { campuses, site } from "@/lib/site";
 import { careersText } from "@/lib/careersShared";
+import { alumniText } from "@/lib/alumniShared";
 
 export default function Footer({ locale, t }: { locale: Locale; t: Dict }) {
   const year = new Date().getFullYear();
@@ -44,6 +45,7 @@ export default function Footer({ locale, t }: { locale: Locale; t: Dict }) {
             {explore.map(([k, p]) => (
               <li key={k}><Link href={`/${locale}${p}`} className="hover:text-white">{t.nav[k]}</Link></li>
             ))}
+            <li><Link href={`/${locale}/alumni`} className="hover:text-white">{alumniText[locale].menu}</Link></li>
             <li><Link href={`/${locale}/careers`} className="hover:text-white">{careersText[locale].menu}</Link></li>
           </ul>
         </div>

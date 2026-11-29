@@ -25,6 +25,8 @@ import { deleteMessage, updateMessage } from "@/lib/messages";
 import { createFaq, deleteFaq, listFaqs, moveFaq, updateFaq } from "@/lib/faqs";
 import { FAQ_CATS, type FaqCat } from "@/lib/faqShared";
 import enDict from "@/content/en";
+import { deleteAlum, getAlum, moveAlum, setAlumStatus } from "@/lib/alumni";
+import { ALUM_STATUSES, type AlumStatus } from "@/lib/alumniShared";
 import { MSG_STATUSES, type MsgStatus } from "@/lib/contactShared";
 import { CAND_STATUSES, JOB_AREAS, JOB_TYPES, type CandStatus, type JobArea, type JobType } from "@/lib/careersShared";
 import { createTestimonial, deleteTestimonial, moveTestimonial, updateTestimonial } from "@/lib/testimonials";
@@ -395,4 +397,32 @@ export async function importBuiltinFaqs() {
   }
   revalidatePath("/admin/faqs");
   redirect(`/admin/faqs?added=${added}`);
+}
+
+export async function changeAlumStatus(formData: FormData) {
+  await requireAdmin();
+  const id = Number(formData.get("id"));
+  const status = String(formData.get("status"));
+  const a = await getAlum(id);
+  if (!a || !(ALUM_STATUSES as readonly string[]).includes(status)) redirect("/admin/alumni?error=missing");
+  // Self-registered alumni are only shown publicly if they gave permission.
+  if (status === "published" && a.source === "self" && !a.consent) redirect("/admin/alumni?error=consent");
+  await setAlumStatus(id, status as AlumStatus);
+  revalidatePath("/admin/alumni");
+  redirect("/admin/alumni?saved=1");
+}
+
+export async function removeAlum(formData: FormData) {
+  await requireAdmin();
+  const gone = await deleteAlum(Number(formData.get("id")));
+  if (gone?.photo.startsWith("/media/")) await removeUpload(gone.photo);
+  revalidatePath("/admin/alumni");
+  redirect("/admin/alumni?deleted=1");
+}
+
+export async function reorderAlum(formData: FormData) {
+  await requireAdmin();
+  await moveAlum(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
+  revalidatePath("/admin/alumni");
+  redirect("/admin/alumni");
 }

@@ -101,3 +101,10 @@ The Contact page has a form (name, mobile, optional email, topic, campus, messag
 - **Admin:** `/admin/faqs` — add, edit, hide, reorder and delete questions; choose a category (Admissions, Academics, Fees, School life & parents, General) and tick "Also show on the home page" (up to five appear there).
 - Until staff add their first question, the site shows the five built-in admissions questions (translated). "Copy the built-in questions into my list" imports them (in English) for editing. Once the list has entries, visitors in every language see exactly what staff typed.
 - Code: `lib/faqs.ts` (table `faqs`), `lib/faqShared.ts`, `components/Faq.tsx`, `app/api/faqs`.
+
+## Alumni
+
+- **Public:** `/alumni` — published alumni profiles (name, year, campus, what they do now, story, optional photo) and a "Join the alumni network" form. The home page shows up to six featured alumni; the section stays hidden until one is featured.
+- **Admin:** `/admin/alumni` — add, edit, publish, hide, feature, reorder and delete profiles; upload a photo; WhatsApp/call/email buttons for each person.
+- Website registrations arrive as "Waiting for review" and are never shown until staff publish them. Someone who did not tick the permission box cannot be published. Phone and email are never sent to the public pages.
+- Code: `lib/alumni.ts` (table `alumni`), `lib/alumniShared.ts`, `components/Alumni.tsx`, `app/api/alumni`, `app/admin/alumni/save`.

@@ -338,6 +338,7 @@ const en = {
         { label: "Founder", desc: "Atiq ur Rehman Ayubi", href: "/about/founder" },
         { label: "Leadership team", desc: "The people who guide the school", href: "/about/leadership" },
         { label: "Faculty", desc: "Our teachers", href: "/about/faculty" },
+        { label: "Alumni", desc: "Our former students", href: "/alumni" },
         { label: "Careers", desc: "Work with us", href: "/careers" },
         { label: "Vision", desc: "Purpose, faith and service", href: "/about#vision" },
         { label: "Mission", desc: "Holistic, balanced education", href: "/about#mission" },
