@@ -86,3 +86,7 @@ Posts are managed at `/admin/news` (news or event, title, date, summary, full te
 ## Academic calendar
 
 `/academic-calendar` (grouped by month, filter by type, "add to my calendar" file at `/api/calendar.ics`) and a home-page "Key dates" section, managed at `/admin/calendar` (title, type, date or date range, campus, note). Events posted under News & events appear on the calendar automatically. Shows entries from 1 August of the current academic year onward. Needs `DATABASE_URL`.
+
+## Careers
+
+`/careers` lists open positions (published, deadline not passed), each with a page and application form at `/careers/<id>`; a general application form is always available. Applications (with an optional PDF/DOCX CV, stored privately) arrive in `/admin/careers`, where staff post positions, review applicants, set a status and note, open CVs and delete applications. Needs `DATABASE_URL`; CV upload needs `UPLOAD_DIR`.

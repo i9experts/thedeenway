@@ -3,6 +3,7 @@ import { load, pageMeta } from "@/lib/page";
 import { peopleDict } from "@/content/people";
 import { publicPeople } from "@/lib/peoplePublic";
 import { campuses } from "@/lib/site";
+import { careersText } from "@/lib/careersShared";
 import PersonCard from "@/components/PersonCard";
 import { PageHero, Section } from "@/components/blocks";
 
@@ -41,7 +42,7 @@ export default async function Faculty(props: { params: Promise<{ locale: string 
         )}
         <div className="pattern mt-12 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] border border-line bg-sand p-6 sm:p-8">
           <p className="font-display text-xl font-semibold text-forest-900 sm:text-2xl">{d.join}</p>
-          <Link href={p("/contact")} className="btn btn-primary">{d.joinCta}</Link>
+          <Link href={p("/careers")} className="btn btn-primary">{careersText[locale].menu}</Link>
         </div>
       </Section>
     </>

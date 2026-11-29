@@ -20,6 +20,8 @@ import { BUILTIN_DOCS, addDoc, deleteDoc, listDocs, moveDoc, updateDoc } from "@
 import { DOC_CATEGORIES, type DocCategory } from "@/lib/downloadsShared";
 import { createEntry, deleteEntry, updateEntry } from "@/lib/calendar";
 import { CAL_KINDS, type CalKind } from "@/lib/calendarShared";
+import { deleteCandidate, deleteJob, saveJob, updateCandidate } from "@/lib/careers";
+import { CAND_STATUSES, JOB_AREAS, JOB_TYPES, type CandStatus, type JobArea, type JobType } from "@/lib/careersShared";
 import { createTestimonial, deleteTestimonial, moveTestimonial, updateTestimonial } from "@/lib/testimonials";
 
 async function clientIp() {
@@ -289,4 +291,47 @@ export async function removeEntry(formData: FormData) {
   await deleteEntry(Number(formData.get("id")));
   revalidatePath("/admin/calendar");
   redirect("/admin/calendar?deleted=1");
+}
+
+export async function saveJobPost(formData: FormData) {
+  await requireAdmin();
+  const get = (k: string, max: number) => String(formData.get(k) ?? "").trim().slice(0, max);
+  const title = get("title", 160);
+  const deadline = get("deadline", 10);
+  if (!title || (deadline && !/^\d{4}-\d{2}-\d{2}$/.test(deadline))) redirect("/admin/careers?error=required");
+  const area = get("area", 20), type = get("type", 20), campusRaw = get("campus", 20);
+  const id = Number(formData.get("id")) || null;
+  await saveJob(id, {
+    title,
+    area: ((JOB_AREAS as readonly string[]).includes(area) ? area : "teaching") as JobArea,
+    type: ((JOB_TYPES as readonly string[]).includes(type) ? type : "full") as JobType,
+    campus: CAMPUSES.has(campusRaw) ? campusRaw : null,
+    summary: get("summary", 300), description: get("description", 5000), requirements: get("requirements", 5000), deadline,
+    published: formData.get("published") === "on",
+  });
+  revalidatePath("/admin/careers");
+  redirect(`/admin/careers?${id ? "saved" : "added"}=1`);
+}
+
+export async function removeJob(formData: FormData) {
+  await requireAdmin();
+  await deleteJob(Number(formData.get("id")));
+  revalidatePath("/admin/careers");
+  redirect("/admin/careers?deleted=1");
+}
+
+export async function saveCandidate(formData: FormData) {
+  await requireAdmin();
+  const status = String(formData.get("status"));
+  if ((CAND_STATUSES as readonly string[]).includes(status)) await updateCandidate(Number(formData.get("id")), status as CandStatus, String(formData.get("note") ?? "").trim().slice(0, 2000));
+  revalidatePath("/admin/careers");
+  redirect("/admin/careers?saved=1#applicants");
+}
+
+export async function removeCandidate(formData: FormData) {
+  await requireAdmin();
+  const gone = await deleteCandidate(Number(formData.get("id")));
+  if (gone && /^[a-f0-9]{32}\.(pdf|docx)$/.test(gone.cv) && process.env.UPLOAD_DIR) await unlink(nodePath.join(process.env.UPLOAD_DIR, "cv", gone.cv)).catch(() => undefined);
+  revalidatePath("/admin/careers");
+  redirect("/admin/careers?deleted=1#applicants");
 }
