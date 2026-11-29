@@ -1,16 +1,31 @@
 import { load, pageMeta, type LocaleParams } from "@/lib/page";
 import { campuses, mapsUrl, site } from "@/lib/site";
 import { PageHero, Section } from "@/components/blocks";
+import ContactForm from "@/components/ContactForm";
+import { contactText } from "@/lib/contactShared";
+import { dbConfigured } from "@/lib/db";
 
 export const generateMetadata = pageMeta("/contact", (t) => ({ title: t.nav.contact, description: t.contact.lead }));
 
+// Rendered per request: the form appears only when the server can save messages.
+export const dynamic = "force-dynamic";
+
 export default async function Contact(props: LocaleParams) {
-  const { t } = await load(props);
+  const { t, locale } = await load(props);
   const c = t.contact;
 
   return (
     <>
       <PageHero eyebrow={c.eyebrow} title={c.title} lead={c.lead} />
+      {dbConfigured() && (
+        <Section id="message" className="!pb-0">
+          <div className="mx-auto max-w-3xl">
+            <h2 className="text-3xl font-semibold">{contactText[locale].title}</h2>
+            <p className="mt-2 text-lg text-muted">{contactText[locale].lead}</p>
+            <div className="mt-6"><ContactForm t={contactText[locale]} locale={locale} campuses={campuses.map((x) => ({ id: x.id, name: t.campusNames[x.id] }))} /></div>
+          </div>
+        </Section>
+      )}
       <Section>
         <div className="grid gap-6 md:grid-cols-3">
           {campuses.map((cp) => (

@@ -90,3 +90,7 @@ Posts are managed at `/admin/news` (news or event, title, date, summary, full te
 ## Careers
 
 `/careers` lists open positions (published, deadline not passed), each with a page and application form at `/careers/<id>`; a general application form is always available. Applications (with an optional PDF/DOCX CV, stored privately) arrive in `/admin/careers`, where staff post positions, review applicants, set a status and note, open CVs and delete applications. Needs `DATABASE_URL`; CV upload needs `UPLOAD_DIR`.
+
+## Contact form and messages
+
+The Contact page has a form (name, mobile, optional email, topic, campus, message) that saves to the database; staff read and manage messages at `/admin/messages` (filter by status/topic/campus, reply by WhatsApp/phone/email links, status, internal note, delete). The form is shown only when `DATABASE_URL` is set. Includes validation, a honeypot and a rate limit.

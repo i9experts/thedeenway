@@ -21,6 +21,8 @@ import { DOC_CATEGORIES, type DocCategory } from "@/lib/downloadsShared";
 import { createEntry, deleteEntry, updateEntry } from "@/lib/calendar";
 import { CAL_KINDS, type CalKind } from "@/lib/calendarShared";
 import { deleteCandidate, deleteJob, saveJob, updateCandidate } from "@/lib/careers";
+import { deleteMessage, updateMessage } from "@/lib/messages";
+import { MSG_STATUSES, type MsgStatus } from "@/lib/contactShared";
 import { CAND_STATUSES, JOB_AREAS, JOB_TYPES, type CandStatus, type JobArea, type JobType } from "@/lib/careersShared";
 import { createTestimonial, deleteTestimonial, moveTestimonial, updateTestimonial } from "@/lib/testimonials";
 
@@ -334,4 +336,19 @@ export async function removeCandidate(formData: FormData) {
   if (gone && /^[a-f0-9]{32}\.(pdf|docx)$/.test(gone.cv) && process.env.UPLOAD_DIR) await unlink(nodePath.join(process.env.UPLOAD_DIR, "cv", gone.cv)).catch(() => undefined);
   revalidatePath("/admin/careers");
   redirect("/admin/careers?deleted=1#applicants");
+}
+
+export async function saveMessage(formData: FormData) {
+  await requireAdmin();
+  const status = String(formData.get("status"));
+  if ((MSG_STATUSES as readonly string[]).includes(status)) await updateMessage(Number(formData.get("id")), status as MsgStatus, String(formData.get("note") ?? "").trim().slice(0, 2000));
+  revalidatePath("/admin/messages");
+  redirect("/admin/messages?saved=1");
+}
+
+export async function removeMessage(formData: FormData) {
+  await requireAdmin();
+  await deleteMessage(Number(formData.get("id")));
+  revalidatePath("/admin/messages");
+  redirect("/admin/messages?deleted=1");
 }
