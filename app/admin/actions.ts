@@ -11,6 +11,7 @@ import { updateApplication } from "@/lib/admissions";
 import { STATUSES, type AppStatus } from "@/lib/admissionsShared";
 import { removeUpload } from "@/lib/uploads";
 import { deletePerson, movePerson } from "@/lib/people";
+import { createTestimonial, deleteTestimonial, moveTestimonial, updateTestimonial } from "@/lib/testimonials";
 
 async function clientIp() {
   const h = await headers();
@@ -129,4 +130,31 @@ export async function reorderPerson(formData: FormData) {
   await movePerson(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
   revalidatePath("/admin/people");
   redirect("/admin/people");
+}
+
+export async function saveTestimonial(formData: FormData) {
+  await requireAdmin();
+  const get = (k: string, max: number) => String(formData.get(k) ?? "").trim().slice(0, max);
+  const campusRaw = get("campus", 20);
+  const data = { quote: get("quote", 600), name: get("name", 120), relation: get("relation", 120), campus: CAMPUSES.has(campusRaw) ? campusRaw : null, published: formData.get("published") === "on" };
+  if (!data.quote || !data.name) redirect("/admin/testimonials?error=1");
+  const id = Number(formData.get("id"));
+  if (id) await updateTestimonial(id, data);
+  else await createTestimonial(data);
+  revalidatePath("/admin/testimonials");
+  redirect(`/admin/testimonials?${id ? "saved" : "added"}=1`);
+}
+
+export async function removeTestimonial(formData: FormData) {
+  await requireAdmin();
+  await deleteTestimonial(Number(formData.get("id")));
+  revalidatePath("/admin/testimonials");
+  redirect("/admin/testimonials?deleted=1");
+}
+
+export async function reorderTestimonial(formData: FormData) {
+  await requireAdmin();
+  await moveTestimonial(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
+  revalidatePath("/admin/testimonials");
+  redirect("/admin/testimonials");
 }

@@ -66,3 +66,7 @@ The portal runs in **demo mode** on a sample family until Eldermin's integration
 ## Leadership and faculty profiles
 
 Shown at `/about/leadership` and `/about/faculty`, managed at `/admin/people` (add, edit, reorder, delete; photo upload or a photo from the old website in `public/staff-photos/`). Needs `DATABASE_URL`; photo upload also needs `UPLOAD_DIR`. The founder always appears first on the leadership page.
+
+## Testimonials
+
+A home-page section fed from `/admin/testimonials` (quote, name, who they are, campus, show/hide, order). It is hidden until at least one testimonial is shown. Needs `DATABASE_URL`.

@@ -3,6 +3,13 @@ import { getDict } from "@/content";
 import { isLocale, localeInfo, type Locale } from "@/lib/i18n";
 import HeroSlider from "@/components/HeroSlider";
 import { ReelsStrip } from "@/components/Reels";
+import Testimonials, { type TestimonialsText } from "@/components/Testimonials";
+
+const testimonialsText: Record<Locale, TestimonialsText> = {
+  en: { eyebrow: "In their words", title: "What Deenway families say", lead: "Parents, students and alumni on their experience of The Deenway School.", prev: "Previous", next: "Next" },
+  ur: { eyebrow: "ان کی زبانی", title: "دین وے کے خاندان کیا کہتے ہیں", lead: "دی دین وے اسکول کے بارے میں والدین، طلبہ اور سابق طلبہ کے تاثرات۔", prev: "پچھلا", next: "اگلا" },
+  ar: { eyebrow: "بكلماتهم", title: "ماذا تقول أسر دين واي", lead: "أولياء الأمور والطلاب والخريجون يتحدثون عن تجربتهم في مدرسة دين واي.", prev: "السابق", next: "التالي" },
+};
 import { campuses } from "@/lib/site";
 import { Arrow, Photo, Section, SectionHead, Star, TextLink } from "@/components/blocks";
 import { notFound } from "next/navigation";
@@ -141,6 +148,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           ))}
         </div>
       </Section>
+
+      {/* Testimonials (appears once the school has published at least one) */}
+      <Testimonials t={testimonialsText[locale]} campusNames={t.campusNames} rtl={localeInfo[locale].dir === "rtl"} />
 
       {/* Reels */}
       <ReelsStrip t={t.reels} locale={locale} rtl={localeInfo[locale].dir === "rtl"} />
