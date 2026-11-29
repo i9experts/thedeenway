@@ -5,6 +5,8 @@ import HeroSlider from "@/components/HeroSlider";
 import { ReelsStrip } from "@/components/Reels";
 import NewsSection from "@/components/NewsSection";
 import { FaqSection } from "@/components/Faq";
+import { AchievementsSection } from "@/components/Achievements";
+import { achievementsText } from "@/lib/achievementsShared";
 import { AlumniSection } from "@/components/Alumni";
 import { alumniText } from "@/lib/alumniShared";
 import { faqText } from "@/lib/faqShared";
@@ -163,6 +165,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {/* Testimonials (appears once the school has published at least one) */}
       <Testimonials t={testimonialsText[locale]} campusNames={t.campusNames} rtl={localeInfo[locale].dir === "rtl"} />
+
+      {/* Featured achievements (appears once the school features at least one) */}
+      <AchievementsSection t={achievementsText[locale]} locale={locale} campusNames={t.campusNames} />
 
       {/* Featured alumni (appears once the school features at least one) */}
       <AlumniSection t={alumniText[locale]} locale={locale} campusNames={t.campusNames} />

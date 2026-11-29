@@ -25,6 +25,7 @@ import { deleteMessage, updateMessage } from "@/lib/messages";
 import { createFaq, deleteFaq, listFaqs, moveFaq, updateFaq } from "@/lib/faqs";
 import { FAQ_CATS, type FaqCat } from "@/lib/faqShared";
 import enDict from "@/content/en";
+import { deleteAchievement } from "@/lib/achievements";
 import { deleteAlum, getAlum, moveAlum, setAlumStatus } from "@/lib/alumni";
 import { ALUM_STATUSES, type AlumStatus } from "@/lib/alumniShared";
 import { MSG_STATUSES, type MsgStatus } from "@/lib/contactShared";
@@ -425,4 +426,12 @@ export async function reorderAlum(formData: FormData) {
   await moveAlum(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
   revalidatePath("/admin/alumni");
   redirect("/admin/alumni");
+}
+
+export async function removeAchievement(formData: FormData) {
+  await requireAdmin();
+  const gone = await deleteAchievement(Number(formData.get("id")));
+  if (gone?.photo.startsWith("/media/")) await removeUpload(gone.photo);
+  revalidatePath("/admin/achievements");
+  redirect("/admin/achievements?deleted=1");
 }

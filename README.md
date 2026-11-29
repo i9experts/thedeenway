@@ -108,3 +108,9 @@ The Contact page has a form (name, mobile, optional email, topic, campus, messag
 - **Admin:** `/admin/alumni` — add, edit, publish, hide, feature, reorder and delete profiles; upload a photo; WhatsApp/call/email buttons for each person.
 - Website registrations arrive as "Waiting for review" and are never shown until staff publish them. Someone who did not tick the permission box cannot be published. Phone and email are never sent to the public pages.
 - Code: `lib/alumni.ts` (table `alumni`), `lib/alumniShared.ts`, `components/Alumni.tsx`, `app/api/alumni`, `app/admin/alumni/save`.
+
+## Achievements
+
+- **Public:** `/achievements` — results, awards and milestones, newest first, with category filters (Academic, Qur'an & Hifz, Sports, Competitions & co-curricular, School milestones). The home page shows up to six featured achievements; the section stays hidden until one is featured.
+- **Admin:** `/admin/achievements` — add, edit, hide, feature and delete; title, category, date, who achieved it, campus, details and an optional photo.
+- Code: `lib/achievements.ts` (table `achievements`), `lib/achievementsShared.ts`, `components/Achievements.tsx`, `app/api/achievements`, `app/admin/achievements/save`.

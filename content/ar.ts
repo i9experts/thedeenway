@@ -340,6 +340,7 @@ const ar: Dict = {
         { label: "المؤسس", desc: "عتيق الرحمن أيوبي", href: "/about/founder" },
         { label: "فريق القيادة", desc: "من يقودون المدرسة", href: "/about/leadership" },
         { label: "الهيئة التعليمية", desc: "معلمونا", href: "/about/faculty" },
+        { label: "الإنجازات", desc: "النتائج والجوائز والمحطات البارزة", href: "/achievements" },
         { label: "الخريجون", desc: "طلابنا السابقون", href: "/alumni" },
         { label: "الوظائف", desc: "اعمل معنا", href: "/careers" },
         { label: "الرؤية", desc: "الغاية والإيمان والخدمة", href: "/about#vision" },
@@ -388,6 +389,7 @@ const ar: Dict = {
       intro: "احتفالات وإنجازات ولحظات من فروعنا.",
       links: [
         { label: "معرض المقاطع", desc: "أحدث مقاطعنا", href: "/reels" },
+        { label: "الإنجازات", desc: "النتائج والجوائز والمحطات البارزة", href: "/achievements" },
         { label: "معرض الصور", desc: "لحظات من فروعنا", href: "/gallery" },
         { label: "الأخبار والفعاليات", desc: "ماذا يحدث", href: "/news" },
         { label: "يوم الأداء ٢٠٢٦", desc: "رعاية القيم · ١٩ ديسمبر", href: "/spd-2026/index.html" },

@@ -340,6 +340,7 @@ const ur: Dict = {
         { label: "بانی", desc: "عتیق الرحمٰن ایوبی", href: "/about/founder" },
         { label: "قیادت", desc: "اسکول کی رہنمائی کرنے والے", href: "/about/leadership" },
         { label: "اساتذہ", desc: "ہمارے معلمین", href: "/about/faculty" },
+        { label: "کامیابیاں", desc: "نتائج، اعزازات اور سنگِ میل", href: "/achievements" },
         { label: "سابق طلبہ", desc: "ہمارے سابق طلبہ", href: "/alumni" },
         { label: "ملازمتیں", desc: "ہمارے ساتھ کام کریں", href: "/careers" },
         { label: "وژن", desc: "مقصد، ایمان اور خدمت", href: "/about#vision" },
@@ -388,6 +389,7 @@ const ur: Dict = {
       intro: "ہمارے کیمپسز کی تقریبات، کامیابیاں اور یادگار لمحات۔",
       links: [
         { label: "ریل گیلری", desc: "ہماری تازہ ریلز", href: "/reels" },
+        { label: "کامیابیاں", desc: "نتائج، اعزازات اور سنگِ میل", href: "/achievements" },
         { label: "تصویری گیلری", desc: "ہمارے کیمپسز کے لمحات", href: "/gallery" },
         { label: "خبریں اور تقریبات", desc: "کیا ہو رہا ہے", href: "/news" },
         { label: "ایس پی ڈی ۲۰۲۶", desc: "اقدار کی آبیاری · ۱۹ دسمبر", href: "/spd-2026/index.html" },

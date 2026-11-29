@@ -338,6 +338,7 @@ const en = {
         { label: "Founder", desc: "Atiq ur Rehman Ayubi", href: "/about/founder" },
         { label: "Leadership team", desc: "The people who guide the school", href: "/about/leadership" },
         { label: "Faculty", desc: "Our teachers", href: "/about/faculty" },
+        { label: "Achievements", desc: "Results, awards and milestones", href: "/achievements" },
         { label: "Alumni", desc: "Our former students", href: "/alumni" },
         { label: "Careers", desc: "Work with us", href: "/careers" },
         { label: "Vision", desc: "Purpose, faith and service", href: "/about#vision" },
@@ -386,6 +387,7 @@ const en = {
       intro: "Celebrations, achievements and moments from our campuses.",
       links: [
         { label: "Reel gallery", desc: "Our latest reels", href: "/reels" },
+        { label: "Achievements", desc: "Results, awards and milestones", href: "/achievements" },
         { label: "Photo gallery", desc: "Moments from our campuses", href: "/gallery" },
         { label: "News & events", desc: "What's happening", href: "/news" },
         { label: "SPD 2026", desc: "Nurture on Values · 19 Dec", href: "/spd-2026/index.html" },
