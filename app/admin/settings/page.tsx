@@ -1,0 +1,227 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import AdminShell from "@/components/admin/Shell";
+import { isAdmin } from "@/lib/auth";
+import { dbConfigured } from "@/lib/db";
+import { getSettings, liveCampuses, liveFees } from "@/lib/settings";
+import { SPD_UNTIL } from "@/lib/settingsShared";
+import { todayKarachi } from "@/lib/newsShared";
+import { site } from "@/lib/site";
+import en from "@/content/en";
+import { resetSetting, saveCampus, saveContact, saveEvent, saveFees, saveNotice } from "./actions";
+
+export const dynamic = "force-dynamic";
+
+const errors: Record<string, string> = {
+  text: "Please type the notice before switching it on.",
+  link: "The link must be a page on this site (like /news) or a full https:// address. A button needs both its wording and its link.",
+  date: "Please choose a valid date.",
+  title: "Please enter a title for the banner.",
+  amount: "Please enter every fee as a whole number of rupees, with no commas.",
+  email: "Please enter a valid email address.",
+  address: "Please enter the address.",
+  phone: "Please enter one to three phone numbers, one per line, each with 10 to 13 digits.",
+  whatsapp: "Please enter a valid WhatsApp number.",
+};
+const input = "mt-1.5 block w-full rounded-xl border border-line bg-white px-3 py-2.5 outline-none focus:border-forest-600 focus:ring-4 focus:ring-lime-100";
+const label = "block font-semibold text-forest-900";
+const opt = <span className="font-normal text-muted">(optional)</span>;
+const save = "rounded-full bg-forest-800 px-6 py-2.5 font-semibold text-white hover:bg-forest-900";
+
+function Badge({ custom }: { custom: boolean }) {
+  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${custom ? "bg-lime-100 text-forest-800" : "bg-line text-muted"}`}>{custom ? "Edited by you" : "Using the website's built-in value"}</span>;
+}
+function Reset({ k }: { k: string }) {
+  return (
+    <form action={resetSetting} className="mt-3">
+      <input type="hidden" name="key" value={k} />
+      <button className="text-sm font-semibold text-forest-700 underline-offset-4 hover:underline">Go back to the built-in value</button>
+    </form>
+  );
+}
+
+export default async function AdminSettings({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  if (!(await isAdmin())) redirect("/admin?e=session");
+  if (!dbConfigured()) redirect("/admin");
+  const q = await searchParams;
+  const [s, campuses, fees] = await Promise.all([getSettings(), liveCampuses(), liveFees()]);
+  const today = todayKarachi();
+  const n = s.notice, ev = s.event;
+  const evMode = ev?.mode ?? "builtin";
+  const noticeEnded = Boolean(n?.on && n.until && n.until < today);
+  const Note = ({ at }: { at: string }) => (
+    <>
+      {q.saved === at && <p role="status" className="mb-4 rounded-xl border border-lime-400 bg-lime-100 px-4 py-3 text-forest-900">Saved. The website is updated.</p>}
+      {q.error && q.at === at && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-800">{errors[q.error] ?? "Something went wrong. Please try again."} Nothing was changed.</p>}
+    </>
+  );
+  const nav = [["notice", "Urgent notice"], ["slides", "Hero slides"], ["event", "Event banner"], ["fees", "Fees"], ["contact", "Email & office hours"], ...campuses.map((c) => [`campus-${c.id}`, en.campusNames[c.id]])];
+
+  return (
+    <AdminShell signedIn tab="settings">
+      <h1 className="text-3xl font-semibold">Settings</h1>
+      <p className="mt-2 max-w-3xl text-muted">The details that appear across the whole website. Each box saves on its own. Anything you have not edited keeps the value built into the website.</p>
+      <nav aria-label="Settings sections" className="mt-5 flex flex-wrap gap-2">
+        {nav.map(([id, name]) => <a key={id} href={`#${id}`} className="rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-semibold hover:bg-cream">{name}</a>)}
+      </nav>
+
+      {/* Urgent notice */}
+      <section id="notice" className="card mt-8 scroll-mt-24 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-semibold">Urgent notice bar</h2><span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${n?.on && !noticeEnded ? "bg-gold-100 text-gold-600" : "bg-line text-muted"}`}>{n?.on ? (noticeEnded ? `Ended ${n.until}` : "Showing now") : "Off"}</span></div>
+        <p className="mb-4 mt-1 text-muted">One line across the top of every page, for things like a closure or a changed timing. Keep it short.</p>
+        <Note at="notice" />
+        <form action={saveNotice}>
+          <label htmlFor="n-text" className={label}>Notice</label>
+          <input id="n-text" name="text" maxLength={200} defaultValue={n?.text} dir="auto" placeholder="e.g. School is closed tomorrow, Tuesday, due to heavy rain." className={input} />
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div>
+              <label htmlFor="n-link" className={label}>Link for more details {opt}</label>
+              <input id="n-link" name="link" maxLength={300} defaultValue={n?.link} placeholder="/news" className={input} />
+            </div>
+            <div>
+              <label htmlFor="n-tone" className={label}>Colour</label>
+              <select id="n-tone" name="tone" defaultValue={n?.tone ?? "info"} className={input}>
+                <option value="info">Gold (information)</option>
+                <option value="urgent">Red (urgent)</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="n-until" className={label}>Take it down after {opt}</label>
+              <input id="n-until" name="until" type="date" defaultValue={n?.until} className={input} />
+            </div>
+          </div>
+          <label className="mt-4 flex items-center gap-2.5"><input type="checkbox" name="on" defaultChecked={n?.on ?? false} className="h-4 w-4 accent-[#156a3d]" /><span className="font-semibold text-forest-900">Show the notice on the website</span></label>
+          <button className={`${save} mt-5`}>Save notice</button>
+        </form>
+      </section>
+
+      {/* Hero slides */}
+      <section id="slides" className="card mt-6 scroll-mt-24 p-6">
+        <h2 className="text-2xl font-semibold">Hero slides</h2>
+        <p className="mt-1 text-muted">The large sliding banner at the top of the home page: photos, headlines and buttons.</p>
+        <Link href="/admin/settings/slides" className="btn btn-ghost mt-4">Manage hero slides</Link>
+      </section>
+
+      {/* Event banner */}
+      <section id="event" className="card mt-6 scroll-mt-24 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-semibold">Home page event banner</h2><Badge custom={Boolean(ev)} /></div>
+        <p className="mb-4 mt-1 text-muted">The gold banner on the home page that promotes one upcoming event.</p>
+        <Note at="event" />
+        <form action={saveEvent}>
+          <fieldset>
+            <legend className={label}>What to show</legend>
+            <div className="mt-2 space-y-2">
+              <label className="flex items-start gap-2.5"><input type="radio" name="mode" value="builtin" defaultChecked={evMode === "builtin"} className="mt-1 h-4 w-4 accent-[#156a3d]" /><span>Students Performance Day 2026 <span className="text-muted">(built in; {today > SPD_UNTIL ? "the event has passed, so nothing is showing" : "hides itself after 19 December 2026"})</span></span></label>
+              <label className="flex items-start gap-2.5"><input type="radio" name="mode" value="custom" defaultChecked={evMode === "custom"} className="mt-1 h-4 w-4 accent-[#156a3d]" /><span>My own banner, using the boxes below</span></label>
+              <label className="flex items-start gap-2.5"><input type="radio" name="mode" value="off" defaultChecked={evMode === "off"} className="mt-1 h-4 w-4 accent-[#156a3d]" /><span>No banner</span></label>
+            </div>
+          </fieldset>
+          <div className="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="e-eyebrow" className={label}>Small line above the title {opt}</label>
+              <input id="e-eyebrow" name="eyebrow" maxLength={80} defaultValue={ev?.eyebrow} dir="auto" placeholder="e.g. Save the date" className={input} />
+            </div>
+            <div>
+              <label htmlFor="e-title" className={label}>Title</label>
+              <input id="e-title" name="title" maxLength={160} defaultValue={ev?.title} dir="auto" placeholder="e.g. Annual Sports Day, 14 February 2027" className={input} />
+            </div>
+          </div>
+          <label htmlFor="e-text" className={`${label} mt-4`}>Description {opt}</label>
+          <textarea id="e-text" name="text" rows={2} maxLength={400} defaultValue={ev?.text} dir="auto" className={input} />
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div>
+              <label htmlFor="e-cta" className={label}>Button wording {opt}</label>
+              <input id="e-cta" name="cta" maxLength={40} defaultValue={ev?.cta} dir="auto" placeholder="e.g. Event details" className={input} />
+            </div>
+            <div>
+              <label htmlFor="e-href" className={label}>Button goes to {opt}</label>
+              <input id="e-href" name="href" maxLength={300} defaultValue={ev?.href} placeholder="/news" className={input} />
+            </div>
+            <div>
+              <label htmlFor="e-until" className={label}>Take it down after {opt}</label>
+              <input id="e-until" name="until" type="date" defaultValue={ev?.until} className={input} />
+            </div>
+          </div>
+          <button className={`${save} mt-5`}>Save banner</button>
+        </form>
+      </section>
+
+      {/* Fees */}
+      <section id="fees" className="card mt-6 scroll-mt-24 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-semibold">Fee structure</h2><Badge custom={Boolean(s.fees)} /></div>
+        <p className="mb-4 mt-1 text-muted">Shown on the Admissions page, in rupees. {s.fees ? "" : "The built-in figures are the 2025–26 fees from the Parents' Handbook."}</p>
+        <Note at="fees" />
+        <form action={saveFees}>
+          <label htmlFor="f-note" className={label}>Line under the heading</label>
+          <input id="f-note" name="note" maxLength={200} defaultValue={fees.note} dir="auto" placeholder="e.g. Fees for the 2026–27 academic year." className={input} />
+          <p className="mt-1 text-sm text-muted">Say which year the fees are for. If you leave this empty, the website says they are the 2025–26 fees.</p>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[28rem] text-start">
+              <thead><tr><th className="py-2 text-start font-semibold">Stage</th><th className="py-2 text-start font-semibold">Admission fee (Rs.)</th><th className="py-2 text-start font-semibold">Monthly fee (Rs.)</th></tr></thead>
+              <tbody>
+                {fees.rows.map((r) => (
+                  <tr key={r.stage}>
+                    <th scope="row" className="pe-4 text-start font-semibold text-forest-900">{en.stageNames[r.stage]}</th>
+                    <td className="pe-4"><input name={`${r.stage}_admission`} aria-label={`${en.stageNames[r.stage]} admission fee`} required inputMode="numeric" pattern="[0-9]*" maxLength={8} defaultValue={r.admission} className={input} /></td>
+                    <td><input name={`${r.stage}_monthly`} aria-label={`${en.stageNames[r.stage]} monthly fee`} required inputMode="numeric" pattern="[0-9]*" maxLength={8} defaultValue={r.monthly} className={input} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <button className={`${save} mt-5`}>Save fees</button>
+        </form>
+        {s.fees && <Reset k="fees" />}
+      </section>
+
+      {/* Contact */}
+      <section id="contact" className="card mt-6 scroll-mt-24 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-semibold">Email &amp; office hours</h2><Badge custom={Boolean(s.contact)} /></div>
+        <p className="mb-4 mt-1 text-muted">The school email appears in the header, footer and Contact page. Office hours appear on the Contact page.</p>
+        <Note at="contact" />
+        <form action={saveContact}>
+          <label htmlFor="c-email" className={label}>School email</label>
+          <input id="c-email" name="email" type="email" required maxLength={160} defaultValue={s.contact?.email ?? site.email} className={input} />
+          <label htmlFor="c-hours" className={`${label} mt-4`}>Office hours, one line each</label>
+          <textarea id="c-hours" name="hours" rows={4} defaultValue={(s.contact?.hours.length ? s.contact.hours : en.apply.hours).join("\n")} dir="auto" className={input} />
+          <p className="mt-1 text-sm text-muted">Up to six lines. Once you save, visitors in every language see these lines exactly as typed.</p>
+          <button className={`${save} mt-5`}>Save email &amp; hours</button>
+        </form>
+        {s.contact && <Reset k="contact" />}
+      </section>
+
+      {/* Campuses */}
+      {campuses.map((c) => {
+        const at = `campus-${c.id}`;
+        const custom = Boolean(s[`campus_${c.id}`]);
+        return (
+          <section key={c.id} id={at} className="card mt-6 scroll-mt-24 p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-semibold">{en.campusNames[c.id]}</h2><Badge custom={custom} /></div>
+            <p className="mb-4 mt-1 text-muted">Address and numbers shown in the header, footer, Campuses, Contact and Admissions pages.{c.id === "fatima" ? " The first phone number here is the admissions line at the very top of every page." : ""}</p>
+            <Note at={at} />
+            <form action={saveCampus}>
+              <input type="hidden" name="campus" value={c.id} />
+              <label htmlFor={`${at}-address`} className={label}>Address</label>
+              <input id={`${at}-address`} name="address" required maxLength={200} defaultValue={c.address} className={input} />
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor={`${at}-phones`} className={label}>Phone numbers, one per line</label>
+                  <textarea id={`${at}-phones`} name="phones" required rows={3} defaultValue={c.phones.map((p) => p.display).join("\n")} className={input} />
+                  <p className="mt-1 text-sm text-muted">Up to three. Type them as you want them shown, e.g. 0301 110 3555.</p>
+                </div>
+                <div>
+                  <label htmlFor={`${at}-wa`} className={label}>WhatsApp number</label>
+                  <input id={`${at}-wa`} name="whatsapp" required maxLength={30} defaultValue={`+${c.whatsapp}`} className={input} />
+                  <label htmlFor={`${at}-map`} className={`${label} mt-4`}>Google Maps search {opt}</label>
+                  <input id={`${at}-map`} name="mapQuery" maxLength={200} defaultValue={s[`campus_${c.id}`]?.mapQuery ?? ""} placeholder="Leave empty to use the address" className={input} />
+                </div>
+              </div>
+              <button className={`${save} mt-5`}>Save {en.campusNames[c.id]}</button>
+            </form>
+            {custom && <Reset k={`campus_${c.id}`} />}
+          </section>
+        );
+      })}
+    </AdminShell>
+  );
+}

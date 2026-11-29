@@ -1,11 +1,13 @@
 import { load, pageMeta, type LocaleParams } from "@/lib/page";
-import { campuses, mapsUrl } from "@/lib/site";
+import { mapsUrl } from "@/lib/site";
+import { liveCampuses } from "@/lib/settings";
 import { PageHero, Photo, Section } from "@/components/blocks";
 
 export const generateMetadata = pageMeta("/campuses", (t) => ({ title: t.nav.campuses, description: t.campusesPage.lead }));
 
 export default async function Campuses(props: LocaleParams) {
   const { t } = await load(props);
+  const campuses = await liveCampuses();
   const c = t.campusesPage;
 
   return (

@@ -26,7 +26,9 @@ const testimonialsText: Record<Locale, TestimonialsText> = {
   ur: { eyebrow: "ان کی زبانی", title: "دین وے کے خاندان کیا کہتے ہیں", lead: "دی دین وے اسکول کے بارے میں والدین، طلبہ اور سابق طلبہ کے تاثرات۔", prev: "پچھلا", next: "اگلا" },
   ar: { eyebrow: "بكلماتهم", title: "ماذا تقول أسر دين واي", lead: "أولياء الأمور والطلاب والخريجون يتحدثون عن تجربتهم في مدرسة دين واي.", prev: "السابق", next: "التالي" },
 };
-import { campuses } from "@/lib/site";
+import { liveCampuses, liveEvent } from "@/lib/settings";
+import { linkFor } from "@/lib/settingsShared";
+import { publicSlides } from "@/lib/slides";
 import { Arrow, Photo, Section, SectionHead, Star, TextLink } from "@/components/blocks";
 import { notFound } from "next/navigation";
 
@@ -37,10 +39,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const t = getDict(locale);
   const h = t.home;
   const p = (path: string) => `/${locale}${path}`;
+  const [campuses, slides, event] = await Promise.all([liveCampuses(), publicSlides(t.heroSlides), liveEvent({ eyebrow: h.eventEyebrow, title: h.eventTitle, text: h.eventText, cta: h.eventCta })]);
 
   return (
     <>
-      <HeroSlider slides={t.heroSlides} ui={t.heroUi} locale={locale} rtl={localeInfo[locale].dir === "rtl"} />
+      <HeroSlider slides={slides} ui={t.heroUi} locale={locale} rtl={localeInfo[locale].dir === "rtl"} />
 
       {/* Quick links */}
       <nav aria-label={t.nav.menu} className="relative z-20 -mt-14 sm:-mt-16">
@@ -171,22 +174,26 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       {/* Latest news & events (appears once the school has posted something) */}
       <NewsSection t={newsText[locale]} locale={locale} campusNames={t.campusNames} />
 
-      {/* Event */}
-      <section className="py-16 sm:py-24">
-        <div className="wrap">
-          <div className="pattern relative grid items-center gap-8 overflow-hidden rounded-[2rem] border border-gold-300 bg-gold-100 p-8 sm:p-12 lg:grid-cols-[auto_1fr_auto]">
-            <img src="/brand/tree.png" alt="" width={660} height={740} className="mx-auto w-28 sm:w-36" />
-            <div>
-              <p className="eyebrow">{h.eventEyebrow}</p>
-              <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">{h.eventTitle}</h2>
-              <p className="mt-3 text-muted">{h.eventText}</p>
+      {/* Event banner (set in the admin panel under Settings) */}
+      {event && (
+        <section className="py-16 sm:py-24">
+          <div className="wrap">
+            <div className="pattern relative grid items-center gap-8 overflow-hidden rounded-[2rem] border border-gold-300 bg-gold-100 p-8 sm:p-12 lg:grid-cols-[auto_1fr_auto]">
+              <img src="/brand/tree.png" alt="" width={660} height={740} className="mx-auto w-28 sm:w-36" />
+              <div>
+                {event.eyebrow && <p className="eyebrow" dir="auto">{event.eyebrow}</p>}
+                <h2 className="mt-2 text-2xl font-semibold sm:text-3xl" dir="auto">{event.title}</h2>
+                {event.text && <p className="mt-3 text-muted" dir="auto">{event.text}</p>}
+              </div>
+              {event.cta && event.href && (
+                <a href={linkFor(event.href, locale)} className="btn btn-primary justify-self-start">
+                  {event.cta} <Arrow />
+                </a>
+              )}
             </div>
-            <a href="/spd-2026/index.html" className="btn btn-primary justify-self-start">
-              {h.eventCta} <Arrow />
-            </a>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Frequently asked questions */}
       <FaqSection t={faqText[locale]} locale={locale} />

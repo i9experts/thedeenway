@@ -12,6 +12,11 @@ import Footer from "@/components/Footer";
 import { getDict } from "@/content";
 import { isLocale, localeInfo, locales } from "@/lib/i18n";
 import { site } from "@/lib/site";
+import { liveCampuses, liveEmail, liveNotice } from "@/lib/settings";
+import { linkFor } from "@/lib/settingsShared";
+
+// Rendered per request, so changes made in the admin panel (notice bar, phone numbers, slides) show straight away.
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -53,6 +58,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!isLocale(locale)) notFound();
   const t = getDict(locale);
   const info = localeInfo[locale];
+  const [campuses, email, notice] = await Promise.all([liveCampuses(), liveEmail(), liveNotice()]);
 
   const schema = {
     "@context": "https://schema.org",
@@ -60,7 +66,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     name: "The Deenway School",
     url: site.url,
     logo: `${site.url}/brand/logo.png`,
-    email: site.email,
+    email,
     slogan: "Enlightening the roots of knowledge",
     sameAs: site.facebook.map((f) => f.href),
   };
@@ -68,9 +74,15 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   return (
     <html lang={info.htmlLang} dir={info.dir}>
       <body>
-        <Header locale={locale} t={{ nav: t.nav, menu: t.menu, campusNames: t.campusNames, common: t.common, meta: t.meta }} />
+        {notice && (
+          <div role="status" className={`px-4 py-2.5 text-center text-[0.95rem] font-semibold ${notice.tone === "urgent" ? "bg-red-700 text-white" : "bg-gold-500 text-forest-950"}`}>
+            <span dir="auto">{notice.text}</span>
+            {notice.link && <a href={linkFor(notice.link, locale)} className="ms-3 underline underline-offset-4">{t.common.learnMore}</a>}
+          </div>
+        )}
+        <Header locale={locale} t={{ nav: t.nav, menu: t.menu, campusNames: t.campusNames, common: t.common, meta: t.meta }} campuses={campuses} email={email} />
         <main id="main">{children}</main>
-        <Footer locale={locale} t={t} />
+        <Footer locale={locale} t={t} campuses={campuses} email={email} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       </body>
     </html>

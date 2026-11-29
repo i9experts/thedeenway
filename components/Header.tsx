@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { localeInfo, locales, type Locale } from "@/lib/i18n";
 import type { Dict } from "@/content/en";
-import { campuses, img, site } from "@/lib/site";
+import { img, type Campus } from "@/lib/site";
 
 type MenuKey = "about" | "academics" | "admissions" | "campuses" | "parents" | "media";
 type MenuLink = { label: string; desc: string; href: string };
@@ -29,7 +29,8 @@ function Chevron({ open }: { open: boolean }) {
   );
 }
 
-export default function Header({ locale, t }: { locale: Locale; t: HeaderText }) {
+export default function Header({ locale, t, campuses, email }: { locale: Locale; t: HeaderText; campuses: Campus[]; email: string }) {
+  const line = campuses[0].phones[0];
   const pathname = usePathname() || `/${locale}`;
   const rest = pathname.replace(/^\/(en|ur|ar)/, "");
   const [open, setOpen] = useState<MenuKey | null>(null);
@@ -140,11 +141,11 @@ export default function Header({ locale, t }: { locale: Locale; t: HeaderText })
       <div className="hidden bg-forest-950 text-white/80 lg:block">
         <div className="wrap flex h-10 items-center justify-between text-[0.82rem]">
           <div className="flex items-center gap-5">
-            <a href="tel:+923342221788" className="inline-flex items-center gap-1.5 hover:text-white">
+            <a href={`tel:${line.tel}`} className="inline-flex items-center gap-1.5 hover:text-white">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z" /></svg>
-              <span>{t.nav.admissionsLine}</span> <span className="ltr font-semibold text-white">+92 334 222 1788</span>
+              <span>{t.nav.admissionsLine}</span> <span className="ltr font-semibold text-white">{line.display}</span>
             </a>
-            <a href={`mailto:${site.email}`} className="ltr hidden hover:text-white xl:inline">{site.email}</a>
+            <a href={`mailto:${email}`} className="ltr hidden hover:text-white xl:inline">{email}</a>
           </div>
           <div className="flex items-center gap-5">
             <Link href={p("/reels")} className="hover:text-white">{t.menu.utility.reels}</Link>

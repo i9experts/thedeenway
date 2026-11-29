@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dict } from "@/content/en";
-import { img } from "@/lib/site";
+import { linkFor, type HeroSlide } from "@/lib/settingsShared";
 import { startHeroScene, type HeroScene } from "@/lib/heroScene";
 
 const DURATION = 9000;
 
-export default function HeroSlider({ slides, ui, locale, rtl }: { slides: Dict["heroSlides"]; ui: Dict["heroUi"]; locale: string; rtl: boolean }) {
+export default function HeroSlider({ slides, ui, locale, rtl }: { slides: HeroSlide[]; ui: Dict["heroUi"]; locale: string; rtl: boolean }) {
   const [index, setIndex] = useState(0);
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const [playing, setPlaying] = useState(true);
@@ -23,7 +23,7 @@ export default function HeroSlider({ slides, ui, locale, rtl }: { slides: Dict["
   const scene = useRef<HeroScene | null>(null);
   const touchX = useRef<number | null>(null);
   const count = slides.length;
-  const href = (h: string) => (h.startsWith("/spd-2026") ? h : `/${locale}${h}`);
+  const href = (h: string) => linkFor(h, locale);
 
   // The new slide opens as a circle of light from `origin` (a click point, or wherever the light is).
   const go = useCallback(
@@ -42,7 +42,7 @@ export default function HeroSlider({ slides, ui, locale, rtl }: { slides: Dict["
         return nextIndex;
       });
       // The colour reveal switches to the new photo and opens with the same circle of light.
-      scene.current?.setImage(img(slides[nextIndex].image, 1600));
+      scene.current?.setImage(slides[nextIndex].src);
       if (el && litWrap.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         const ox = el.style.getPropertyValue("--ox") || "70%";
         const oy = el.style.getPropertyValue("--oy") || "55%";
@@ -64,7 +64,7 @@ export default function HeroSlider({ slides, ui, locale, rtl }: { slides: Dict["
     setReady(true);
     if (!section.current || !canvas.current || !lit.current) return;
     scene.current = startHeroScene(section.current, canvas.current, lit.current, { rtl, reduced });
-    scene.current.setImage(img(slides[0].image, 1600));
+    scene.current.setImage(slides[0].src);
     return () => scene.current?.destroy();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rtl]);
@@ -105,9 +105,9 @@ export default function HeroSlider({ slides, ui, locale, rtl }: { slides: Dict["
       {slides.map((sl, i) => {
         const active = i === index;
         const below = i === prevIndex && !active;
-        const src = i === 0 || ready ? img(sl.image, 1600) : undefined;
+        const src = i === 0 || ready ? sl.src : undefined;
         return (
-          <div key={sl.image} aria-hidden="true" className={`absolute inset-0 ${active ? "iris-in z-20" : below ? "z-10" : "invisible z-0"}`}>
+          <div key={i} aria-hidden="true" className={`absolute inset-0 ${active ? "iris-in z-20" : below ? "z-10" : "invisible z-0"}`}>
             <img src={src} alt="" fetchPriority={i === 0 ? "high" : undefined} className="hero-dim absolute inset-0 h-full w-full object-cover" />
             <div className="absolute inset-0 bg-forest-950/60" />
           </div>

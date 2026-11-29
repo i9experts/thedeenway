@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { load, pageMeta, type LocaleParams } from "@/lib/page";
-import { fees } from "@/lib/site";
+import { liveFees } from "@/lib/settings";
 import { publicDocs } from "@/lib/downloads";
 import { downloadsText } from "@/lib/downloadsShared";
 import DocList from "@/components/DocList";
@@ -18,6 +18,7 @@ export const dynamic = "force-dynamic";
 export default async function Admissions(props: LocaleParams) {
   const { locale, t, p } = await load(props);
   const a = t.admissions;
+  const { rows: fees, note: feeNote } = await liveFees();
   const allDocs = await publicDocs(t.downloadNames);
   // Admissions questions from the admin panel; if staff filed none under Admissions, the first few of any category.
   const allFaqs = await publicFaqs(a.faqs);
@@ -52,7 +53,7 @@ export default async function Admissions(props: LocaleParams) {
       <Section tint id="fees">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
           <div>
-            <SectionHead title={a.feesTitle} lead={a.feesYear} />
+            <SectionHead title={a.feesTitle} lead={feeNote || a.feesYear} />
             <div className="card mt-8 overflow-x-auto">
               <table className="w-full min-w-[30rem] text-start">
                 <thead>

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n";
 import type { Dict } from "@/content/en";
-import { campuses, site } from "@/lib/site";
+import { site, type Campus } from "@/lib/site";
 import { careersText } from "@/lib/careersShared";
 import { alumniText } from "@/lib/alumniShared";
 
-export default function Footer({ locale, t }: { locale: Locale; t: Dict }) {
+export default function Footer({ locale, t, campuses, email }: { locale: Locale; t: Dict; campuses: Campus[]; email: string }) {
   const year = new Date().getFullYear();
   const explore = [
     ["about", "/about"],
@@ -74,7 +74,7 @@ export default function Footer({ locale, t }: { locale: Locale; t: Dict }) {
               </li>
             ))}
             <li>
-              <a href={`mailto:${site.email}`} className="ltr hover:text-white">{site.email}</a>
+              <a href={`mailto:${email}`} className="ltr hover:text-white">{email}</a>
             </li>
           </ul>
         </div>

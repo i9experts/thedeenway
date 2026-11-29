@@ -1,5 +1,6 @@
 import { load, pageMeta, type LocaleParams } from "@/lib/page";
-import { campuses, mapsUrl, site } from "@/lib/site";
+import { mapsUrl, site } from "@/lib/site";
+import { liveCampuses, liveEmail, liveHours } from "@/lib/settings";
 import { PageHero, Section } from "@/components/blocks";
 import ContactForm from "@/components/ContactForm";
 import { contactText } from "@/lib/contactShared";
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function Contact(props: LocaleParams) {
   const { t, locale } = await load(props);
   const c = t.contact;
+  const [campuses, email, hours] = await Promise.all([liveCampuses(), liveEmail(), liveHours(t.apply.hours)]);
 
   return (
     <>
@@ -49,12 +51,12 @@ export default async function Contact(props: LocaleParams) {
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           <div className="card p-6">
             <h2 className="text-xl font-semibold">{c.emailTitle}</h2>
-            <a href={`mailto:${site.email}`} className="ltr mt-2 block font-semibold text-forest-800 hover:underline">{site.email}</a>
+            <a href={`mailto:${email}`} className="ltr mt-2 block font-semibold text-forest-800 hover:underline">{email}</a>
           </div>
           <div className="card p-6">
             <h2 className="text-xl font-semibold">{c.hoursTitle}</h2>
             <ul className="mt-2 space-y-1 text-muted">
-              {t.apply.hours.map((h) => <li key={h}>{h}</li>)}
+              {hours.map((h) => <li key={h} dir="auto">{h}</li>)}
             </ul>
           </div>
           <div className="card p-6">

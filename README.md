@@ -128,3 +128,11 @@ The Contact page has a form (name, mobile, optional email, topic, campus, messag
 - **Admin:** `/admin/facilities` — add, edit, hide, reorder and delete; mark a facility as "all campuses" or one campus; upload a photo or pick one of the website's own photos.
 - Until staff add their first facility, the site shows the four built-in facilities (translated). "Copy the built-in facilities into my list" imports them (in English) for editing.
 - Code: `lib/facilities.ts` (table `facilities`), `lib/facilitiesShared.ts`, `components/Facilities.tsx`, `app/admin/facilities/save`.
+
+## Site settings
+
+- **Admin:** `/admin/settings` — urgent notice bar (text, link, gold/red, take-down date), home-page event banner (built-in SPD 2026, custom, or off), fee structure, school email and office hours, and each campus's address, phone numbers, WhatsApp number and map search. Each box saves on its own and has "Go back to the built-in value".
+- **Hero slides:** `/admin/settings/slides` — add, edit, switch off, reorder and delete home-page slides; uploaded photo or one of the website's photos; optional "stop showing after" date. If no staff slide is live, the built-in slides show.
+- Anything not edited keeps the value in `lib/site.ts` / `content/*.ts`. The built-in Students Performance Day banner and slide stop showing after 19 December 2026.
+- Public pages under `app/[locale]` are rendered per request (`dynamic = "force-dynamic"` in the layout) so changes show at once; settings are cached in memory for 30 seconds.
+- Code: `lib/settings.ts` (table `settings`, key → JSON), `lib/settingsShared.ts`, `lib/slides.ts` (table `hero_slides`), `app/admin/settings/actions.ts`.

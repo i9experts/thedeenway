@@ -1,5 +1,5 @@
 import { load, pageMeta, type LocaleParams } from "@/lib/page";
-import { campuses } from "@/lib/site";
+import { liveCampuses } from "@/lib/settings";
 import Link from "next/link";
 import ApplyForm from "@/components/ApplyForm";
 import ApplicationForm from "@/components/ApplicationForm";
@@ -15,6 +15,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Apply(props: LocaleParams) {
   const { t, locale, p } = await load(props);
+  const campuses = await liveCampuses();
   const a = t.apply;
   const online = dbConfigured();
   const ad = admissionsDict(locale);
