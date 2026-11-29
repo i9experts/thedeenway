@@ -23,7 +23,7 @@ export default async function FacilitiesPage(props: LocaleParams) {
           <h2 className="text-2xl font-semibold">{f.visitTitle}</h2>
           <p className="mt-2 max-w-2xl text-lg text-muted">{f.visitText}</p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link href={p("/contact")} className="btn btn-primary">{f.visit}</Link>
+            <Link href={p("/visit")} className="btn btn-primary">{f.visit}</Link>
             <Link href={p("/campuses")} className="btn btn-ghost">{f.campuses}</Link>
             <Link href={p("/about#safety")} className="btn btn-ghost">{f.safety}</Link>
           </div>

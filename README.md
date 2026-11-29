@@ -136,3 +136,11 @@ The Contact page has a form (name, mobile, optional email, topic, campus, messag
 - Anything not edited keeps the value in `lib/site.ts` / `content/*.ts`. The built-in Students Performance Day banner and slide stop showing after 19 December 2026.
 - Public pages under `app/[locale]` are rendered per request (`dynamic = "force-dynamic"` in the layout) so changes show at once; settings are cached in memory for 30 seconds.
 - Code: `lib/settings.ts` (table `settings`, key → JSON), `lib/settingsShared.ts`, `lib/slides.ts` (table `hero_slides`), `app/admin/settings/actions.ts`.
+
+## Campus visits
+
+- **Public:** `/visit` — families choose a campus, a day and a time slot and leave their contact details. The request is saved as "New"; the page says the visit is not confirmed until the campus contacts them. "Book a visit" buttons on the Campuses and Facilities pages and in the Admissions menu.
+- **Admin:** `/admin/visits` — upcoming and past requests, filter by status and campus, WhatsApp (with a ready confirmation message), call and email buttons, change status / day / time, internal note, delete.
+- **Visit settings** (same page): pause booking, days of the week, time slots, which campuses take visits, dates with no visits, and a note above the form. Stored in the `settings` table under `visits`.
+- Rules checked on the server: tomorrow to 60 days ahead, an allowed weekday, not a closed date, a listed slot and campus. Honeypot, 5 requests per hour per address, and a repeat of the same phone + campus + day is not stored twice.
+- Code: `lib/visits.ts` (table `visits`), `lib/visitsShared.ts`, `components/VisitForm.tsx`, `app/api/visits`, `app/admin/visits`.

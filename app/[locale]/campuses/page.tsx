@@ -1,13 +1,16 @@
 import { load, pageMeta, type LocaleParams } from "@/lib/page";
 import { mapsUrl } from "@/lib/site";
+import Link from "next/link";
 import { liveCampuses } from "@/lib/settings";
+import { liveVisits } from "@/lib/visits";
+import { visitText } from "@/lib/visitsShared";
 import { PageHero, Photo, Section } from "@/components/blocks";
 
 export const generateMetadata = pageMeta("/campuses", (t) => ({ title: t.nav.campuses, description: t.campusesPage.lead }));
 
 export default async function Campuses(props: LocaleParams) {
-  const { t } = await load(props);
-  const campuses = await liveCampuses();
+  const { t, locale } = await load(props);
+  const [campuses, visits] = await Promise.all([liveCampuses(), liveVisits()]);
   const c = t.campusesPage;
 
   return (
@@ -35,7 +38,8 @@ export default async function Campuses(props: LocaleParams) {
                   ))}
                 </ul>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <a href={mapsUrl(cp.mapQuery)} target="_blank" rel="noopener" className="btn btn-primary">{t.common.directions}</a>
+                  {visits.open && visits.campuses.includes(cp.id) && <Link href={`/${locale}/visit?campus=${cp.id}`} className="btn btn-primary">{visitText[locale].cta}</Link>}
+                  <a href={mapsUrl(cp.mapQuery)} target="_blank" rel="noopener" className="btn btn-ghost">{t.common.directions}</a>
                   <a href={`https://wa.me/${cp.whatsapp}`} target="_blank" rel="noopener" className="btn btn-ghost">{t.common.whatsapp}</a>
                 </div>
               </div>
