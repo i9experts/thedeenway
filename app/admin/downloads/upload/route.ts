@@ -16,7 +16,7 @@ const MAX = 25 * 1024 * 1024;
 const back = (query: string) => new Response(null, { status: 303, headers: { Location: `/admin/downloads?${query}` } });
 
 export async function POST(req: NextRequest) {
-  if (!(await isAdmin())) return new Response(null, { status: 303, headers: { Location: "/admin?e=session" } });
+  if (!(await isAdmin("content"))) return new Response(null, { status: 303, headers: { Location: "/admin?e=session" } });
   if (!dbConfigured() || !uploadsConfigured()) return back("error=setup");
   if (Number(req.headers.get("content-length") ?? 0) > MAX + 1024 * 1024) return back("error=size");
   let form: FormData;

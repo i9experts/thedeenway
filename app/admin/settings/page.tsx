@@ -41,7 +41,7 @@ function Reset({ k }: { k: string }) {
 }
 
 export default async function AdminSettings({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  if (!(await isAdmin())) redirect("/admin?e=session");
+  if (!(await isAdmin("settings"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const q = await searchParams;
   const [s, campuses, fees] = await Promise.all([getSettings(), liveCampuses(), liveFees()]);

@@ -21,7 +21,7 @@ function waLink(phone: string, text: string) {
 }
 
 export default async function ApplicationDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
-  if (!(await isAdmin())) redirect("/admin?e=session");
+  if (!(await isAdmin("enquiries"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();

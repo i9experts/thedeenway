@@ -144,3 +144,14 @@ The Contact page has a form (name, mobile, optional email, topic, campus, messag
 - **Visit settings** (same page): pause booking, days of the week, time slots, which campuses take visits, dates with no visits, and a note above the form. Stored in the `settings` table under `visits`.
 - Rules checked on the server: tomorrow to 60 days ahead, an allowed weekday, not a closed date, a listed slot and campus. Honeypot, 5 requests per hour per address, and a repeat of the same phone + campus + day is not stored twice.
 - Code: `lib/visits.ts` (table `visits`), `lib/visitsShared.ts`, `components/VisitForm.tsx`, `app/api/visits`, `app/admin/visits`.
+
+## Staff logins and alerts
+
+- **Sign-in:** `/admin` takes an email and password. Leaving the email empty signs in with the master password (`ADMIN_PASSWORD` in Railway), which acts as an owner.
+- **Staff accounts:** `/admin/staff` (owners only) — create accounts with a temporary password, change role, switch an account off, reset a password, delete. New and reset accounts must choose their own password at first sign-in.
+- **Roles:** Owner (everything), Manager (everything except staff), Admissions office (admissions, visits, messages, careers, alumni), Content editor (website content only). Every admin page, upload route and server action checks the area it belongs to (`isAdmin("enquiries" | "content" | "settings" | "staff")`).
+- **Sessions:** HMAC-signed cookie naming the account; each request re-checks the account, so switching an account off, changing its role or changing its password ends its sessions at once. Passwords are stored as salted scrypt hashes. Eight failed tries per address or per email lock sign-in for 15 minutes.
+- **Master password:** owners can switch it off once they have personal accounts. Changing `ADMIN_PASSWORD` in Railway switches it back on (the way back in if everyone is locked out).
+- **My account:** `/admin/account` — change password, choose email alerts and campus, send a test email, sign out everywhere.
+- **Alerts:** numbers on the Admissions, Visits, Messages, Careers and Alumni tabs and on `/admin/home`. Email alerts go out through Brevo when `BREVO_API_KEY` and `ALERT_FROM_EMAIL` (a sender verified in Brevo) are set in Railway. Emails carry a name, campus and link only.
+- Code: `lib/auth.ts`, `lib/staff.ts` (table `staff`), `lib/staffShared.ts`, `lib/alerts.ts`, `lib/inbox.ts`, `app/admin/staff`, `app/admin/account`, `app/admin/home`.

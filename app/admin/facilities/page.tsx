@@ -68,7 +68,7 @@ function Fields({ a, idp, uploads }: { a?: Facility; idp: string; uploads: boole
 }
 
 export default async function AdminFacilities({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  if (!(await isAdmin())) redirect("/admin?e=session");
+  if (!(await isAdmin("content"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const q = await searchParams;
   let list: Facility[] = [];

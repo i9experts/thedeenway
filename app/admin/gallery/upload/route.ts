@@ -20,7 +20,7 @@ const back = (query: string) => new Response(null, { status: 303, headers: { Loc
 // Accepts several photos at once. Each is turned the right way up, shrunk to a sensible size and
 // saved as WebP (a large version and a small one for the grid), so phone photos don't slow the site.
 export async function POST(req: NextRequest) {
-  if (!(await isAdmin())) return new Response(null, { status: 303, headers: { Location: "/admin?e=session" } });
+  if (!(await isAdmin("content"))) return new Response(null, { status: 303, headers: { Location: "/admin?e=session" } });
   if (!dbConfigured() || !uploadsConfigured()) return back("error=setup");
   if (Number(req.headers.get("content-length") ?? 0) > MAX_FILES * MAX_EACH) return back("error=size");
   let form: FormData;

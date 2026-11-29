@@ -1,3 +1,5 @@
+import { notify } from "@/lib/alerts";
+import enDict from "@/content/en";
 import { dbConfigured } from "@/lib/db";
 import { publicAlumni, registerAlum } from "@/lib/alumni";
 import { ALUM_MIN_YEAR } from "@/lib/alumniShared";
@@ -41,6 +43,7 @@ export async function POST(req: Request) {
 
   try {
     await registerAlum({ name, phone, email, grad_year: year, campus: (CAMPUS_IDS as readonly string[]).includes(campus) ? campus : null, now_text: get("now", 200), story: get("story", 1500), consent: b.consent === true || b.consent === "on" });
+    void notify("alumni", { who: name, campus: (CAMPUS_IDS as readonly string[]).includes(campus) ? campus : null, campusName: enDict.campusNames[campus as keyof typeof enDict.campusNames] });
     return json({ ok: true });
   } catch (e) {
     console.error("alumni: could not save registration", e);

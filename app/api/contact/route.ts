@@ -1,3 +1,5 @@
+import { notify } from "@/lib/alerts";
+import enDict from "@/content/en";
 import { dbConfigured } from "@/lib/db";
 import { addMessage } from "@/lib/messages";
 import { TOPICS, type Topic } from "@/lib/contactShared";
@@ -36,6 +38,7 @@ export async function POST(req: Request) {
   const topic = get("topic", 20), campus = get("campus", 20), locale = get("locale", 5);
   try {
     await addMessage({ name, phone, email, body, topic: ((TOPICS as readonly string[]).includes(topic) ? topic : "general") as Topic, campus: (CAMPUS_IDS as readonly string[]).includes(campus) ? campus : null, locale: isLocale(locale) ? locale : "en" });
+    void notify("message", { who: name, campus: (CAMPUS_IDS as readonly string[]).includes(campus) ? campus : null, campusName: enDict.campusNames[campus as keyof typeof enDict.campusNames], detail: `Topic: ${topic || "general"}.` });
     return json({ ok: true });
   } catch (e) {
     console.error("contact: could not save message", e);

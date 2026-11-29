@@ -1,3 +1,5 @@
+import { notify } from "@/lib/alerts";
+import enDict from "@/content/en";
 import { dbConfigured } from "@/lib/db";
 import { addVisit, liveVisits } from "@/lib/visits";
 import { visitDayProblem } from "@/lib/visitsShared";
@@ -41,7 +43,8 @@ export async function POST(req: Request) {
   if (Object.keys(invalid).length) return json({ error: "fix", invalid }, 422);
 
   try {
-    await addVisit({ name, phone, email, campus, day, slot, grade: get("grade", 60), message: get("note", 1000), locale: isLocale(locale) ? locale : "en" });
+    const stored = await addVisit({ name, phone, email, campus, day, slot, grade: get("grade", 60), message: get("note", 1000), locale: isLocale(locale) ? locale : "en" });
+    if (stored) void notify("visit", { who: name, campus, campusName: enDict.campusNames[campus as keyof typeof enDict.campusNames], detail: `Asked for ${day}, ${slot}.` });
     return json({ ok: true });
   } catch (e) {
     console.error("visits: could not save request", e);

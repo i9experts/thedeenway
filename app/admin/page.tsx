@@ -28,7 +28,8 @@ const uploadErrors: Record<string, string> = {
 };
 
 const errors: Record<string, string> = {
-  password: "That password is not correct.",
+  password: "That email or password is not correct.",
+  server: "Sign-in is not available right now. Please try again in a minute.",
   locked: "Too many attempts. Please wait 15 minutes and try again.",
   session: "Your session has ended. Please sign in again.",
 };
@@ -49,16 +50,19 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     );
   }
 
-  if (!(await isAdmin())) {
+  if (!(await isAdmin("content"))) {
     return (
       <AdminShell>
         <form action={login} className="card mx-auto max-w-md p-8">
           <h1 className="text-2xl font-semibold">Sign in</h1>
-          <p className="mt-2 text-muted">Manage the reels shown on the website.</p>
+          <p className="mt-2 text-muted">Sign in with your school email and your own password.</p>
           {q.e && errors[q.e] && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-800">{errors[q.e]}</p>}
-          <label htmlFor="password" className="mt-6 block font-semibold text-forest-900">Password</label>
-          <input id="password" name="password" type="password" required autoComplete="current-password" autoFocus className="mt-1.5 block w-full rounded-xl border border-line bg-white px-4 py-3 outline-none focus:border-forest-600 focus:ring-4 focus:ring-lime-100" />
+          <label htmlFor="email" className="mt-6 block font-semibold text-forest-900">Email</label>
+          <input id="email" name="email" type="email" autoComplete="username" autoFocus className="mt-1.5 block w-full rounded-xl border border-line bg-white px-4 py-3 outline-none focus:border-forest-600 focus:ring-4 focus:ring-lime-100" />
+          <label htmlFor="password" className="mt-4 block font-semibold text-forest-900">Password</label>
+          <input id="password" name="password" type="password" required autoComplete="current-password" className="mt-1.5 block w-full rounded-xl border border-line bg-white px-4 py-3 outline-none focus:border-forest-600 focus:ring-4 focus:ring-lime-100" />
           <button className="btn btn-primary mt-6 w-full">Sign in</button>
+          <p className="mt-4 text-sm text-muted">Forgotten your password? Ask a school owner to reset it. Owners using the master password leave the email box empty.</p>
         </form>
       </AdminShell>
     );

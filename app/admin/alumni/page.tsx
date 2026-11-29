@@ -93,7 +93,7 @@ function Fields({ a, idp, uploads }: { a?: Alum; idp: string; uploads: boolean }
 }
 
 export default async function AdminAlumni({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  if (!(await isAdmin())) redirect("/admin?e=session");
+  if (!(await isAdmin("enquiries"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const q = await searchParams;
   const filter = (ALUM_STATUSES as readonly string[]).includes(q.status ?? "") ? (q.status as AlumStatus) : undefined;

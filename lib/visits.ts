@@ -29,12 +29,13 @@ export async function liveVisits(): Promise<VisitSetting> {
   return { ...DEFAULT_VISITS, ...((await getSettings()).visits ?? {}) };
 }
 
-/** Saves a request. A repeat of the same phone, campus and day is not stored twice. */
+/** Saves a request. A repeat of the same phone, campus and day is not stored twice (returns false). */
 export async function addVisit(v: Pick<Visit, "name" | "phone" | "email" | "campus" | "day" | "slot" | "grade" | "message" | "locale">) {
   await ready();
   const dup = await pool().query("SELECT 1 FROM visits WHERE right(regexp_replace(phone, '\\D', '', 'g'), 10) = right(regexp_replace($1, '\\D', '', 'g'), 10) AND campus = $2 AND visit_on = $3 AND status IN ('new','confirmed') LIMIT 1", [v.phone, v.campus, v.day]);
-  if (dup.rowCount) return;
+  if (dup.rowCount) return false;
   await pool().query("INSERT INTO visits (name, phone, email, campus, visit_on, slot, grade, message, locale) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)", [v.name, v.phone, v.email, v.campus, v.day, v.slot, v.grade, v.message, v.locale]);
+  return true;
 }
 
 /** Upcoming visits first (soonest at the top), then past ones (most recent first). */

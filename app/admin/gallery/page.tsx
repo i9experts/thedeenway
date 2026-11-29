@@ -19,7 +19,7 @@ const input = "mt-1.5 block w-full rounded-xl border border-line bg-white px-3 p
 const label = "block font-semibold text-forest-900";
 
 export default async function AdminGallery({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  if (!(await isAdmin())) redirect("/admin?e=session");
+  if (!(await isAdmin("content"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const q = await searchParams;
   const uploads = uploadsConfigured();

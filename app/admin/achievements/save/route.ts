@@ -19,7 +19,7 @@ const back = (query: string) => new Response(null, { status: 303, headers: { Loc
 
 // Creates an achievement, or updates one when `id` is present. Optional photo upload.
 export async function POST(req: NextRequest) {
-  if (!(await isAdmin())) return new Response(null, { status: 303, headers: { Location: "/admin?e=session" } });
+  if (!(await isAdmin("content"))) return new Response(null, { status: 303, headers: { Location: "/admin?e=session" } });
   if (!dbConfigured()) return back("error=setup");
   if (Number(req.headers.get("content-length") ?? 0) > MAX_IMAGE_BYTES + 1024 * 1024) return back("error=size");
   let form: FormData;

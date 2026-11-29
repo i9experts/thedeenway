@@ -1,3 +1,4 @@
+import { notify } from "@/lib/alerts";
 import { mkdir, writeFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
@@ -65,6 +66,7 @@ export async function POST(req: Request) {
 
   try {
     await addCandidate({ job_id: job?.id ?? null, job_title: job?.title ?? "General application", name, phone, email, city: get("city", 120), experience: get("experience", 2000), message: get("message", 2000), cv, cv_name: cvName });
+    void notify("candidate", { who: name, campus: null, detail: `Applied for: ${job?.title ?? "General application"}.` });
     return json({ ok: true });
   } catch (e) {
     console.error("careers: could not save application", e);

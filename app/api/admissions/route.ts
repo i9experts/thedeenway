@@ -1,3 +1,5 @@
+import { notify } from "@/lib/alerts";
+import enDict from "@/content/en";
 import { createWriteStream } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
@@ -82,6 +84,7 @@ export async function POST(req: Request) {
 
   try {
     const appNo = await createApplication({ ...data, docs });
+    void notify("admission", { who: `${data.child_name} (${data.grade})`, campus: data.campus, campusName: enDict.campusNames[data.campus as keyof typeof enDict.campusNames], detail: `Application number ${appNo}.` });
     return json({ appNo });
   } catch (e) {
     console.error("admissions: could not save application", e);

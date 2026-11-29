@@ -12,7 +12,7 @@ import { createSlide, deleteSlide, listSlides, moveSlide } from "@/lib/slides";
 import enDict from "@/content/en";
 
 async function requireAdmin() {
-  if (!(await isAdmin())) redirect("/admin?e=session");
+  if (!(await isAdmin("settings"))) redirect("/admin?e=session");
 }
 const done = (section: string) => {
   revalidatePath("/", "layout");

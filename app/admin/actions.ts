@@ -3,8 +3,10 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { clearFailures, endSession, isAdmin, passwordMatches, recordFailure, startSession, tooManyAttempts } from "@/lib/auth";
-import { addReel, deleteReel, moveReel, updateReel } from "@/lib/db";
+import { clearFailures, endSession, isAdmin, masterEnabled, masterEpoch, passwordMatches, recordFailure, startSession, tooManyAttempts } from "@/lib/auth";
+import { normEmail, verifyLogin } from "@/lib/staff";
+import type { Area } from "@/lib/staffShared";
+import { addReel, dbConfigured, deleteReel, moveReel, updateReel } from "@/lib/db";
 import { resolveReelUrl } from "@/lib/resolve";
 import { needsResolving } from "@/lib/reels";
 import { updateApplication } from "@/lib/admissions";
@@ -40,21 +42,42 @@ async function clientIp() {
   return h.get("x-forwarded-for")?.split(",")[0].trim() || h.get("x-real-ip") || "unknown";
 }
 
-async function requireAdmin() {
-  if (!(await isAdmin())) redirect("/admin?e=session");
+async function requireAdmin(area: Area) {
+  if (!(await isAdmin(area))) redirect("/admin?e=session");
 }
 
 export async function login(formData: FormData) {
   const ip = await clientIp();
-  if (tooManyAttempts(ip)) redirect("/admin?e=locked");
-  const password = String(formData.get("password") ?? "");
-  if (!passwordMatches(password)) {
-    recordFailure(ip);
+  const email = normEmail(String(formData.get("email") ?? "")).slice(0, 160);
+  const password = String(formData.get("password") ?? "").slice(0, 200);
+  // The same answer for every kind of failure, so the form reveals nothing about which accounts exist.
+  if (tooManyAttempts(`ip:${ip}`) || (email && tooManyAttempts(`email:${email}`))) redirect("/admin?e=locked");
+  const fail = (): never => {
+    recordFailure(`ip:${ip}`);
+    if (email) recordFailure(`email:${email}`);
     redirect("/admin?e=password");
+  };
+  if (!email) {
+    // No email: the master password from Railway.
+    if (!(await masterEnabled()) || !passwordMatches(password)) fail();
+    clearFailures(`ip:${ip}`);
+    await startSession(0, await masterEpoch());
+    redirect("/admin/home");
   }
-  clearFailures(ip);
-  await startSession();
-  redirect("/admin");
+  let staff: Awaited<ReturnType<typeof verifyLogin>> = null;
+  if (dbConfigured()) {
+    try {
+      staff = await verifyLogin(email, password);
+    } catch (e) {
+      console.error("login: database error", e);
+      redirect("/admin?e=server");
+    }
+  }
+  if (!staff) return fail();
+  clearFailures(`ip:${ip}`);
+  clearFailures(`email:${email}`);
+  await startSession(staff.id, staff.session_version);
+  redirect(staff.must_change ? "/admin/account?first=1" : "/admin/home");
 }
 
 export async function logout() {
@@ -65,7 +88,7 @@ export async function logout() {
 const CAMPUSES = new Set(["fatima", "ansari", "faisalabad"]);
 
 export async function createReel(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const urls = String(formData.get("urls") ?? "")
     .split(/\s+/)
     .map((s) => s.trim())
@@ -94,7 +117,7 @@ export async function createReel(formData: FormData) {
 }
 
 export async function saveReel(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const id = Number(formData.get("id"));
   const campusRaw = String(formData.get("campus") ?? "");
   await updateReel(id, {
@@ -107,7 +130,7 @@ export async function saveReel(formData: FormData) {
 }
 
 export async function removeReel(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const removed = await deleteReel(Number(formData.get("id")));
   if (removed?.platform === "upload") await removeUpload(removed.url);
   revalidatePath("/admin");
@@ -115,7 +138,7 @@ export async function removeReel(formData: FormData) {
 }
 
 export async function reorderReel(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const dir = formData.get("dir") === "up" ? -1 : 1;
   await moveReel(Number(formData.get("id")), dir);
   revalidatePath("/admin");
@@ -123,7 +146,7 @@ export async function reorderReel(formData: FormData) {
 }
 
 export async function saveApplication(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("enquiries");
   const id = Number(formData.get("id"));
   const status = String(formData.get("status"));
   if (!Number.isInteger(id) || !(STATUSES as readonly string[]).includes(status)) redirect("/admin/admissions");
@@ -140,7 +163,7 @@ export async function saveApplication(formData: FormData) {
 }
 
 export async function removePerson(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const gone = await deletePerson(Number(formData.get("id")));
   if (gone?.photo.startsWith("/media/")) await removeUpload(gone.photo);
   revalidatePath("/admin/people");
@@ -148,14 +171,14 @@ export async function removePerson(formData: FormData) {
 }
 
 export async function reorderPerson(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   await movePerson(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
   revalidatePath("/admin/people");
   redirect("/admin/people");
 }
 
 export async function saveTestimonial(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const get = (k: string, max: number) => String(formData.get(k) ?? "").trim().slice(0, max);
   const campusRaw = get("campus", 20);
   const data = { quote: get("quote", 600), name: get("name", 120), relation: get("relation", 120), campus: CAMPUSES.has(campusRaw) ? campusRaw : null, published: formData.get("published") === "on" };
@@ -168,21 +191,21 @@ export async function saveTestimonial(formData: FormData) {
 }
 
 export async function removeTestimonial(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   await deleteTestimonial(Number(formData.get("id")));
   revalidatePath("/admin/testimonials");
   redirect("/admin/testimonials?deleted=1");
 }
 
 export async function reorderTestimonial(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   await moveTestimonial(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
   revalidatePath("/admin/testimonials");
   redirect("/admin/testimonials");
 }
 
 export async function removePost(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const gone = await deletePost(Number(formData.get("id")));
   if (gone?.image.startsWith("/media/")) await removeUpload(gone.image);
   revalidatePath("/admin/news");
@@ -190,7 +213,7 @@ export async function removePost(formData: FormData) {
 }
 
 export async function savePhoto(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   await updatePhoto(Number(formData.get("id")), {
     album: String(formData.get("album") ?? "").trim().slice(0, 60),
     caption: String(formData.get("caption") ?? "").trim().slice(0, 200),
@@ -201,7 +224,7 @@ export async function savePhoto(formData: FormData) {
 }
 
 export async function removePhoto(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const gone = await deletePhoto(Number(formData.get("id")));
   if (gone) for (const f of [gone.src, gone.thumb]) if (f.startsWith("/media/")) await removeUpload(f);
   revalidatePath("/admin/gallery");
@@ -209,7 +232,7 @@ export async function removePhoto(formData: FormData) {
 }
 
 export async function reorderPhoto(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   await movePhoto(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
   revalidatePath("/admin/gallery");
   redirect("/admin/gallery");
@@ -217,7 +240,7 @@ export async function reorderPhoto(formData: FormData) {
 
 /** Copies the school photos already on the website into the gallery, so staff can caption, sort or remove them. */
 export async function importSitePhotos() {
-  await requireAdmin();
+  await requireAdmin("content");
   const have = new Set((await listPhotos()).map((p) => p.src));
   let added = 0;
   for (const b of [...BUILTIN_GALLERY].reverse()) {
@@ -230,7 +253,7 @@ export async function importSitePhotos() {
 }
 
 export async function saveDoc(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const title = String(formData.get("title") ?? "").trim().slice(0, 160);
   const cat = String(formData.get("category") ?? "");
   if (!title) redirect("/admin/downloads?error=required");
@@ -245,7 +268,7 @@ export async function saveDoc(formData: FormData) {
 }
 
 export async function removeDoc(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const gone = await deleteDoc(Number(formData.get("id")));
   // Only files we stored ourselves (random name); the built-in PDFs stay on the site.
   if (gone && /^[a-f0-9]{32}\.(pdf|docx|xlsx|pptx)$/.test(gone.file) && process.env.UPLOAD_DIR) {
@@ -256,7 +279,7 @@ export async function removeDoc(formData: FormData) {
 }
 
 export async function reorderDoc(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   await moveDoc(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
   revalidatePath("/admin/downloads");
   redirect("/admin/downloads");
@@ -264,7 +287,7 @@ export async function reorderDoc(formData: FormData) {
 
 /** Copies the four PDFs that ship with the website into the list, so staff can rename, hide or remove them. */
 export async function importBuiltinDocs() {
-  await requireAdmin();
+  await requireAdmin("content");
   const have = new Set((await listDocs()).map((d) => d.file));
   let added = 0;
   for (const b of BUILTIN_DOCS) {
@@ -278,7 +301,7 @@ export async function importBuiltinDocs() {
 }
 
 export async function saveEntry(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const get = (k: string, max: number) => String(formData.get(k) ?? "").trim().slice(0, max);
   const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(new Date(v + "T00:00:00Z").getTime());
   const title = get("title", 160);
@@ -298,14 +321,14 @@ export async function saveEntry(formData: FormData) {
 }
 
 export async function removeEntry(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   await deleteEntry(Number(formData.get("id")));
   revalidatePath("/admin/calendar");
   redirect("/admin/calendar?deleted=1");
 }
 
 export async function saveJobPost(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("enquiries");
   const get = (k: string, max: number) => String(formData.get(k) ?? "").trim().slice(0, max);
   const title = get("title", 160);
   const deadline = get("deadline", 10);
@@ -325,14 +348,14 @@ export async function saveJobPost(formData: FormData) {
 }
 
 export async function removeJob(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("enquiries");
   await deleteJob(Number(formData.get("id")));
   revalidatePath("/admin/careers");
   redirect("/admin/careers?deleted=1");
 }
 
 export async function saveCandidate(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("enquiries");
   const status = String(formData.get("status"));
   if ((CAND_STATUSES as readonly string[]).includes(status)) await updateCandidate(Number(formData.get("id")), status as CandStatus, String(formData.get("note") ?? "").trim().slice(0, 2000));
   revalidatePath("/admin/careers");
@@ -340,7 +363,7 @@ export async function saveCandidate(formData: FormData) {
 }
 
 export async function removeCandidate(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("enquiries");
   const gone = await deleteCandidate(Number(formData.get("id")));
   if (gone && /^[a-f0-9]{32}\.(pdf|docx)$/.test(gone.cv) && process.env.UPLOAD_DIR) await unlink(nodePath.join(process.env.UPLOAD_DIR, "cv", gone.cv)).catch(() => undefined);
   revalidatePath("/admin/careers");
@@ -348,7 +371,7 @@ export async function removeCandidate(formData: FormData) {
 }
 
 export async function saveMessage(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("enquiries");
   const status = String(formData.get("status"));
   if ((MSG_STATUSES as readonly string[]).includes(status)) await updateMessage(Number(formData.get("id")), status as MsgStatus, String(formData.get("note") ?? "").trim().slice(0, 2000));
   revalidatePath("/admin/messages");
@@ -356,14 +379,14 @@ export async function saveMessage(formData: FormData) {
 }
 
 export async function removeMessage(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("enquiries");
   await deleteMessage(Number(formData.get("id")));
   revalidatePath("/admin/messages");
   redirect("/admin/messages?deleted=1");
 }
 
 export async function saveFaq(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const get = (k: string, max: number) => String(formData.get(k) ?? "").trim().slice(0, max);
   const question = get("question", 300), answer = get("answer", 3000), cat = get("category", 20);
   if (!question || !answer) redirect("/admin/faqs?error=1");
@@ -376,14 +399,14 @@ export async function saveFaq(formData: FormData) {
 }
 
 export async function removeFaq(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   await deleteFaq(Number(formData.get("id")));
   revalidatePath("/admin/faqs");
   redirect("/admin/faqs?deleted=1");
 }
 
 export async function reorderFaq(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   await moveFaq(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
   revalidatePath("/admin/faqs");
   redirect("/admin/faqs");
@@ -391,7 +414,7 @@ export async function reorderFaq(formData: FormData) {
 
 /** Copies the admissions questions that ship with the website (English) into the list, so staff can edit them. */
 export async function importBuiltinFaqs() {
-  await requireAdmin();
+  await requireAdmin("content");
   const have = new Set((await listFaqs()).map((f) => f.question));
   let added = 0;
   for (const b of enDict.admissions.faqs) {
@@ -404,7 +427,7 @@ export async function importBuiltinFaqs() {
 }
 
 export async function changeAlumStatus(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("enquiries");
   const id = Number(formData.get("id"));
   const status = String(formData.get("status"));
   const a = await getAlum(id);
@@ -417,7 +440,7 @@ export async function changeAlumStatus(formData: FormData) {
 }
 
 export async function removeAlum(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("enquiries");
   const gone = await deleteAlum(Number(formData.get("id")));
   if (gone?.photo.startsWith("/media/")) await removeUpload(gone.photo);
   revalidatePath("/admin/alumni");
@@ -425,14 +448,14 @@ export async function removeAlum(formData: FormData) {
 }
 
 export async function reorderAlum(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("enquiries");
   await moveAlum(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
   revalidatePath("/admin/alumni");
   redirect("/admin/alumni");
 }
 
 export async function removeAchievement(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const gone = await deleteAchievement(Number(formData.get("id")));
   if (gone?.photo.startsWith("/media/")) await removeUpload(gone.photo);
   revalidatePath("/admin/achievements");
@@ -440,7 +463,7 @@ export async function removeAchievement(formData: FormData) {
 }
 
 export async function removeLife(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const gone = await deleteLife(Number(formData.get("id")));
   if (gone?.photo.startsWith("/media/")) await removeUpload(gone.photo);
   revalidatePath("/admin/student-life");
@@ -448,7 +471,7 @@ export async function removeLife(formData: FormData) {
 }
 
 export async function reorderLife(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   await moveLife(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
   revalidatePath("/admin/student-life");
   redirect("/admin/student-life");
@@ -456,7 +479,7 @@ export async function reorderLife(formData: FormData) {
 
 /** Copies the four activities that ship with the website (English) into the list, so staff can edit them. */
 export async function importBuiltinLife() {
-  await requireAdmin();
+  await requireAdmin("content");
   const have = new Set((await listLife()).map((x) => x.title));
   let added = 0;
   for (const [i, b] of enDict.home.life.entries()) {
@@ -469,7 +492,7 @@ export async function importBuiltinLife() {
 }
 
 export async function removeFacility(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const gone = await deleteFacility(Number(formData.get("id")));
   if (gone?.photo.startsWith("/media/")) await removeUpload(gone.photo);
   revalidatePath("/admin/facilities");
@@ -477,7 +500,7 @@ export async function removeFacility(formData: FormData) {
 }
 
 export async function reorderFacility(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   await moveFacility(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
   revalidatePath("/admin/facilities");
   redirect("/admin/facilities");
@@ -485,7 +508,7 @@ export async function reorderFacility(formData: FormData) {
 
 /** Copies the four facilities that ship with the website (English) into the list, so staff can edit them. */
 export async function importBuiltinFacilities() {
-  await requireAdmin();
+  await requireAdmin("content");
   const have = new Set((await listFacilities()).map((x) => x.title));
   let added = 0;
   for (const b of enDict.about.facilities) {

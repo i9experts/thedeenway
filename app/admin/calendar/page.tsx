@@ -54,7 +54,7 @@ function Fields({ e, idp, today }: { e?: Entry; idp: string; today: string }) {
 }
 
 export default async function AdminCalendar({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  if (!(await isAdmin())) redirect("/admin?e=session");
+  if (!(await isAdmin("content"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const q = await searchParams;
   const today = todayKarachi();

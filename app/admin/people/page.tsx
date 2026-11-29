@@ -82,7 +82,7 @@ function Avatar({ p }: { p: Person }) {
 }
 
 export default async function AdminPeople({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  if (!(await isAdmin())) redirect("/admin?e=session");
+  if (!(await isAdmin("content"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const q = await searchParams;
   const uploads = uploadsConfigured();

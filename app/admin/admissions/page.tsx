@@ -11,7 +11,7 @@ import { statusTone } from "@/components/admin/statusTone";
 export const dynamic = "force-dynamic";
 
 export default async function AdminAdmissions({ searchParams }: { searchParams: Promise<{ status?: string; campus?: string; q?: string }> }) {
-  if (!(await isAdmin())) redirect("/admin?e=session");
+  if (!(await isAdmin("enquiries"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const f = await searchParams;
   const filters = {

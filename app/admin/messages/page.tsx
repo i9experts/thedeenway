@@ -22,7 +22,7 @@ function wa(phone: string, name: string) {
 }
 
 export default async function AdminMessages({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  if (!(await isAdmin())) redirect("/admin?e=session");
+  if (!(await isAdmin("enquiries"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const q = await searchParams;
   const f = {

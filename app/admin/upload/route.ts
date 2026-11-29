@@ -20,7 +20,7 @@ function back(_req: NextRequest, query: string) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await isAdmin())) return back(req, "e=session");
+  if (!(await isAdmin("content"))) return back(req, "e=session");
   if (!dbConfigured() || !uploadsConfigured()) return back(req, "uploadError=setup");
   const length = Number(req.headers.get("content-length") ?? 0);
   if (length > MAX_UPLOAD_BYTES + 1024 * 1024) return back(req, "uploadError=size");

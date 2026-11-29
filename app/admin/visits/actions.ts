@@ -10,7 +10,7 @@ import { VISIT_STATUSES, type VisitStatus } from "@/lib/visitsShared";
 import { CAMPUS_IDS } from "@/lib/admissionsShared";
 
 async function requireAdmin() {
-  if (!(await isAdmin())) redirect("/admin?e=session");
+  if (!(await isAdmin("enquiries"))) redirect("/admin?e=session");
 }
 const text = (f: FormData, k: string, max: number) => String(f.get(k) ?? "").trim().slice(0, max);
 

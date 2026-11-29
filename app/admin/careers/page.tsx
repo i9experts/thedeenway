@@ -117,7 +117,7 @@ function CandidateRow({ c }: { c: Candidate }) {
 }
 
 export default async function AdminCareers({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  if (!(await isAdmin())) redirect("/admin?e=session");
+  if (!(await isAdmin("enquiries"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const q = await searchParams;
   let jobs: Job[] = [];

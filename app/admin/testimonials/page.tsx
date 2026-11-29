@@ -42,7 +42,7 @@ function Fields({ t, idp }: { t?: Testimonial; idp: string }) {
 }
 
 export default async function AdminTestimonials({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  if (!(await isAdmin())) redirect("/admin?e=session");
+  if (!(await isAdmin("content"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const q = await searchParams;
   let list: Testimonial[] = [];

@@ -14,7 +14,7 @@ const cell = (v: unknown) => {
 };
 
 export async function GET(req: Request) {
-  if (!(await isAdmin())) return new Response("Sign in required", { status: 401 });
+  if (!(await isAdmin("enquiries"))) return new Response("Sign in required", { status: 401 });
   if (!dbConfigured()) return new Response("Database not configured", { status: 503 });
   const q = new URL(req.url).searchParams;
   const status = q.get("status") ?? "";

@@ -8,7 +8,7 @@ export type FeeRow = { stage: StageId; admission: number; monthly: number };
 export type FeeSetting = { note: string; rows: FeeRow[] };
 export type CampusSetting = { address: string; phones: string[]; whatsapp: string; mapQuery: string };
 export type ContactSetting = { email: string; hours: string[] };
-export type AllSettings = { notice?: Notice; event?: EventSetting; fees?: FeeSetting; contact?: ContactSetting; visits?: VisitSetting } & { [K in `campus_${CampusId}`]?: CampusSetting };
+export type AllSettings = { notice?: Notice; event?: EventSetting; fees?: FeeSetting; contact?: ContactSetting; visits?: VisitSetting; master_off?: { hash: string }; master_epoch?: { n: number } } & { [K in `campus_${CampusId}`]?: CampusSetting };
 
 /** A hero slide ready to draw: `src` is the full image address. */
 export type HeroSlide = { src: string; eyebrow: string; title: string; text: string; cta: string; href: string };

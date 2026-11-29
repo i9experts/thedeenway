@@ -80,7 +80,7 @@ function Fields({ a, idp, uploads }: { a?: Slide; idp: string; uploads: boolean 
 }
 
 export default async function AdminSlides({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  if (!(await isAdmin())) redirect("/admin?e=session");
+  if (!(await isAdmin("settings"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const q = await searchParams;
   let list: Slide[] = [];

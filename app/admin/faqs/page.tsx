@@ -43,7 +43,7 @@ function Fields({ f, idp }: { f?: Faq; idp: string }) {
 }
 
 export default async function AdminFaqs({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  if (!(await isAdmin())) redirect("/admin?e=session");
+  if (!(await isAdmin("content"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const q = await searchParams;
   let list: Faq[] = [];

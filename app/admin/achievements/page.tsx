@@ -78,7 +78,7 @@ function Fields({ a, idp, uploads, today }: { a?: Achievement; idp: string; uplo
 }
 
 export default async function AdminAchievements({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  if (!(await isAdmin())) redirect("/admin?e=session");
+  if (!(await isAdmin("content"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const q = await searchParams;
   let list: Achievement[] = [];
