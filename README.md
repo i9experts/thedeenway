@@ -82,3 +82,7 @@ Posts are managed at `/admin/news` (news or event, title, date, summary, full te
 ## Downloads
 
 `/downloads` (grouped by category), a home-page list, and the lists on the Admissions and Parents pages are all fed from `/admin/downloads`: upload PDF/DOCX/XLSX/PPTX (25 MB), set title, category and description, show/hide, reorder, delete, with a download count per document. Files are stored privately and served through `/dl/<id>`. While nothing has been added, the four PDFs in `public/docs/` are shown; staff can import those with one button. Needs `DATABASE_URL` and `UPLOAD_DIR`.
+
+## Academic calendar
+
+`/academic-calendar` (grouped by month, filter by type, "add to my calendar" file at `/api/calendar.ics`) and a home-page "Key dates" section, managed at `/admin/calendar` (title, type, date or date range, campus, note). Events posted under News & events appear on the calendar automatically. Shows entries from 1 August of the current academic year onward. Needs `DATABASE_URL`.

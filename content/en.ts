@@ -353,6 +353,7 @@ const en = {
         { label: "Secondary (SSC)", desc: "Grades 9–10 · AKU-EB", href: "/academics#secondary" },
         { label: "Dream Tahfiz Program", desc: "Hifz alongside school", href: "/academics#tahfiz" },
         { label: "Tarbiyah & co-curricular", desc: "Character beyond the classroom", href: "/academics#tarbiyah" },
+        { label: "Academic calendar", desc: "Terms, holidays and exams", href: "/academic-calendar" },
       ],
     },
     admissions: {

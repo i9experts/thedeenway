@@ -355,6 +355,7 @@ const ar: Dict = {
         { label: "الثانوي (SSC)", desc: "الصفوف ٩–١٠ · AKU-EB", href: "/academics#secondary" },
         { label: "برنامج دريم للتحفيظ", desc: "الحفظ مع الدراسة", href: "/academics#tahfiz" },
         { label: "التربية والأنشطة", desc: "الأخلاق خارج الصف", href: "/academics#tarbiyah" },
+        { label: "التقويم الدراسي", desc: "الفصول والعطلات والاختبارات", href: "/academic-calendar" },
       ],
     },
     admissions: {

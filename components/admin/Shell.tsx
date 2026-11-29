@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { logout } from "@/app/admin/actions";
 
-export default function AdminShell({ children, signedIn = false, tab, newApplications = 0 }: { children: React.ReactNode; signedIn?: boolean; tab?: "reels" | "admissions" | "people" | "testimonials" | "news" | "gallery" | "downloads"; newApplications?: number }) {
+export default function AdminShell({ children, signedIn = false, tab, newApplications = 0 }: { children: React.ReactNode; signedIn?: boolean; tab?: "reels" | "admissions" | "people" | "testimonials" | "news" | "gallery" | "downloads" | "calendar"; newApplications?: number }) {
   const link = (active: boolean) => `rounded-full px-4 py-1.5 text-sm font-semibold ${active ? "bg-forest-800 text-white" : "text-forest-900 hover:bg-cream"}`;
   return (
     <div className="min-h-screen">
@@ -20,6 +20,7 @@ export default function AdminShell({ children, signedIn = false, tab, newApplica
               <Link href="/admin/news" className={link(tab === "news")} aria-current={tab === "news" ? "page" : undefined}>News &amp; events</Link>
               <Link href="/admin/gallery" className={link(tab === "gallery")} aria-current={tab === "gallery" ? "page" : undefined}>Gallery</Link>
               <Link href="/admin/downloads" className={link(tab === "downloads")} aria-current={tab === "downloads" ? "page" : undefined}>Downloads</Link>
+              <Link href="/admin/calendar" className={link(tab === "calendar")} aria-current={tab === "calendar" ? "page" : undefined}>Calendar</Link>
               <Link href="/admin/people" className={link(tab === "people")} aria-current={tab === "people" ? "page" : undefined}>People</Link>
               <Link href="/admin/testimonials" className={link(tab === "testimonials")} aria-current={tab === "testimonials" ? "page" : undefined}>Testimonials</Link>
               <Link href="/admin" className={link(tab === "reels")} aria-current={tab === "reels" ? "page" : undefined}>Reels</Link>

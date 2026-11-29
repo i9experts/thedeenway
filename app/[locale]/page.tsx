@@ -4,6 +4,8 @@ import { isLocale, localeInfo, type Locale } from "@/lib/i18n";
 import HeroSlider from "@/components/HeroSlider";
 import { ReelsStrip } from "@/components/Reels";
 import NewsSection from "@/components/NewsSection";
+import KeyDates from "@/components/KeyDates";
+import { calendarText } from "@/lib/calendarShared";
 import DownloadsSection from "@/components/DownloadsSection";
 import { downloadsText } from "@/lib/downloadsShared";
 import { GallerySection } from "@/components/Gallery";
@@ -160,6 +162,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {/* Reels */}
       <ReelsStrip t={t.reels} locale={locale} rtl={localeInfo[locale].dir === "rtl"} />
+
+      {/* Key dates from the academic calendar */}
+      <KeyDates t={calendarText[locale]} locale={locale} />
 
       {/* Photo gallery */}
       <GallerySection t={galleryText[locale]} locale={locale} rtl={localeInfo[locale].dir === "rtl"} />

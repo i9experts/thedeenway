@@ -355,6 +355,7 @@ const ur: Dict = {
         { label: "سیکنڈری (ایس ایس سی)", desc: "جماعت ۹ تا ۱۰ · آغا خان بورڈ", href: "/academics#secondary" },
         { label: "ڈریم تحفیظ پروگرام", desc: "اسکول کے ساتھ حفظ", href: "/academics#tahfiz" },
         { label: "تربیت اور ہم نصابی", desc: "کلاس سے آگے کردار سازی", href: "/academics#tarbiyah" },
+        { label: "تعلیمی کیلنڈر", desc: "ٹرم، تعطیلات اور امتحانات", href: "/academic-calendar" },
       ],
     },
     admissions: {

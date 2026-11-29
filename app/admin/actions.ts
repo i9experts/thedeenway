@@ -18,6 +18,8 @@ import { unlink } from "node:fs/promises";
 import nodePath from "node:path";
 import { BUILTIN_DOCS, addDoc, deleteDoc, listDocs, moveDoc, updateDoc } from "@/lib/downloads";
 import { DOC_CATEGORIES, type DocCategory } from "@/lib/downloadsShared";
+import { createEntry, deleteEntry, updateEntry } from "@/lib/calendar";
+import { CAL_KINDS, type CalKind } from "@/lib/calendarShared";
 import { createTestimonial, deleteTestimonial, moveTestimonial, updateTestimonial } from "@/lib/testimonials";
 
 async function clientIp() {
@@ -260,4 +262,31 @@ export async function importBuiltinDocs() {
   }
   revalidatePath("/admin/downloads");
   redirect(`/admin/downloads?added=${added}`);
+}
+
+export async function saveEntry(formData: FormData) {
+  await requireAdmin();
+  const get = (k: string, max: number) => String(formData.get(k) ?? "").trim().slice(0, max);
+  const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(new Date(v + "T00:00:00Z").getTime());
+  const title = get("title", 160);
+  const start = get("start_date", 10);
+  let end = get("end_date", 10);
+  if (!title || !isDate(start)) redirect("/admin/calendar?error=required");
+  if (end && (!isDate(end) || end < start)) redirect("/admin/calendar?error=range");
+  if (end === start) end = "";
+  const kind = get("kind", 20);
+  const campusRaw = get("campus", 20);
+  const data = { title, start_date: start, end_date: end, kind: ((CAL_KINDS as readonly string[]).includes(kind) ? kind : "other") as CalKind, campus: CAMPUSES.has(campusRaw) ? campusRaw : null, note: get("note", 300) };
+  const id = Number(formData.get("id"));
+  if (id) await updateEntry(id, data);
+  else await createEntry(data);
+  revalidatePath("/admin/calendar");
+  redirect(`/admin/calendar?${id ? "saved" : "added"}=1`);
+}
+
+export async function removeEntry(formData: FormData) {
+  await requireAdmin();
+  await deleteEntry(Number(formData.get("id")));
+  revalidatePath("/admin/calendar");
+  redirect("/admin/calendar?deleted=1");
 }
