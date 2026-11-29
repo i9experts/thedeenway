@@ -383,6 +383,7 @@ const ar: Dict = {
       intro: "احتفالات وإنجازات ولحظات من فروعنا.",
       links: [
         { label: "معرض المقاطع", desc: "أحدث مقاطعنا", href: "/reels" },
+        { label: "معرض الصور", desc: "لحظات من فروعنا", href: "/gallery" },
         { label: "الأخبار والفعاليات", desc: "ماذا يحدث", href: "/news" },
         { label: "يوم الأداء ٢٠٢٦", desc: "رعاية القيم · ١٩ ديسمبر", href: "/spd-2026/index.html" },
       ],

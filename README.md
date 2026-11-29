@@ -74,3 +74,7 @@ A home-page section fed from `/admin/testimonials` (quote, name, who they are, c
 ## News and events
 
 Posts are managed at `/admin/news` (news or event, title, date, summary, full text, time, place, campus, link, photo, show/hide) and shown at `/news`, `/news/<id>` and in a home-page section (three posts, upcoming events first; hidden when there are none). Until the first post, `/news` shows the built-in sample items from the content files. Needs `DATABASE_URL`; photo upload needs `UPLOAD_DIR`.
+
+## Photo gallery
+
+`/gallery` (albums, full-screen viewer) and a home-page mosaic, managed at `/admin/gallery`: upload up to 30 photos at once (resized to WebP with `sharp`), set album and caption, choose which appear on the home page, reorder, delete. While the gallery is empty the site shows the 17 built-in school photos; staff can import those into the gallery with one button. Needs `DATABASE_URL` and `UPLOAD_DIR`.

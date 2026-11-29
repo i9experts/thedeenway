@@ -12,6 +12,8 @@ import { STATUSES, type AppStatus } from "@/lib/admissionsShared";
 import { removeUpload } from "@/lib/uploads";
 import { deletePerson, movePerson } from "@/lib/people";
 import { deletePost } from "@/lib/news";
+import { addPhoto, deletePhoto, listPhotos, movePhoto, updatePhoto } from "@/lib/gallery";
+import { BUILTIN_GALLERY } from "@/lib/galleryShared";
 import { createTestimonial, deleteTestimonial, moveTestimonial, updateTestimonial } from "@/lib/testimonials";
 
 async function clientIp() {
@@ -166,4 +168,44 @@ export async function removePost(formData: FormData) {
   if (gone?.image.startsWith("/media/")) await removeUpload(gone.image);
   revalidatePath("/admin/news");
   redirect("/admin/news?deleted=1");
+}
+
+export async function savePhoto(formData: FormData) {
+  await requireAdmin();
+  await updatePhoto(Number(formData.get("id")), {
+    album: String(formData.get("album") ?? "").trim().slice(0, 60),
+    caption: String(formData.get("caption") ?? "").trim().slice(0, 200),
+    show_on_home: formData.get("showOnHome") === "on",
+  });
+  revalidatePath("/admin/gallery");
+  redirect("/admin/gallery?saved=1");
+}
+
+export async function removePhoto(formData: FormData) {
+  await requireAdmin();
+  const gone = await deletePhoto(Number(formData.get("id")));
+  if (gone) for (const f of [gone.src, gone.thumb]) if (f.startsWith("/media/")) await removeUpload(f);
+  revalidatePath("/admin/gallery");
+  redirect("/admin/gallery?deleted=1");
+}
+
+export async function reorderPhoto(formData: FormData) {
+  await requireAdmin();
+  await movePhoto(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
+  revalidatePath("/admin/gallery");
+  redirect("/admin/gallery");
+}
+
+/** Copies the school photos already on the website into the gallery, so staff can caption, sort or remove them. */
+export async function importSitePhotos() {
+  await requireAdmin();
+  const have = new Set((await listPhotos()).map((p) => p.src));
+  let added = 0;
+  for (const b of [...BUILTIN_GALLERY].reverse()) {
+    if (have.has(b.src)) continue;
+    await addPhoto({ src: b.src, thumb: b.thumb, album: "", caption: "", w: b.w, h: b.h, show_on_home: true });
+    added++;
+  }
+  revalidatePath("/admin/gallery");
+  redirect(`/admin/gallery?added=${added}`);
 }

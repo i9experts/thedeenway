@@ -381,6 +381,7 @@ const en = {
       intro: "Celebrations, achievements and moments from our campuses.",
       links: [
         { label: "Reel gallery", desc: "Our latest reels", href: "/reels" },
+        { label: "Photo gallery", desc: "Moments from our campuses", href: "/gallery" },
         { label: "News & events", desc: "What's happening", href: "/news" },
         { label: "SPD 2026", desc: "Nurture on Values · 19 Dec", href: "/spd-2026/index.html" },
       ],
