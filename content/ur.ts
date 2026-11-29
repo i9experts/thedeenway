@@ -374,6 +374,7 @@ const ur: Dict = {
       links: [
         { label: "پیرنٹ پورٹل", desc: "جلد آ رہا ہے", href: "/portal" },
         { label: "ضروری باتیں", desc: "حاضری، چھٹی، صحت", href: "/parents#essentials" },
+        { label: "ڈاؤن لوڈز", desc: "ہینڈ بک، خاکے اور فارم", href: "/downloads" },
         { label: "والدین کی ہینڈ بک", desc: "پالیسیاں اور طریقہ کار", href: "/parents#downloads" },
         { label: "کیمپس سے رابطہ", desc: "فون، واٹس ایپ، نقشہ", href: "/contact" },
       ],

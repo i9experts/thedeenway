@@ -1,14 +1,23 @@
 import Link from "next/link";
 import { load, pageMeta, type LocaleParams } from "@/lib/page";
-import { downloads, fees } from "@/lib/site";
+import { fees } from "@/lib/site";
+import { publicDocs } from "@/lib/downloads";
+import { downloadsText } from "@/lib/downloadsShared";
+import DocList from "@/components/DocList";
 import { money } from "@/lib/format";
 import { Arrow, Check, DownloadIcon, PageHero, Section, SectionHead } from "@/components/blocks";
 
 export const generateMetadata = pageMeta("/admissions", (t) => ({ title: t.nav.admissions, description: t.admissions.lead }));
 
+// Rendered per request so documents added in the admin panel appear straight away.
+export const dynamic = "force-dynamic";
+
 export default async function Admissions(props: LocaleParams) {
   const { locale, t, p } = await load(props);
   const a = t.admissions;
+  const allDocs = await publicDocs(t.downloadNames);
+  const admissionDocs = allDocs.filter((d) => d.category === "admissions");
+  const docs = admissionDocs.length > 0 ? admissionDocs : allDocs;
 
   return (
     <>
@@ -93,20 +102,8 @@ export default async function Admissions(props: LocaleParams) {
       {/* Downloads */}
       <Section id="downloads">
         <SectionHead title={a.downloadsTitle} />
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-          {downloads.map((d) => (
-            <li key={d.id}>
-              <a href={d.file} download className="card group flex items-center gap-4 p-5 transition hover:-translate-y-0.5 hover:shadow-lift">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-lime-100 text-forest-700"><DownloadIcon /></span>
-                <span className="flex-1">
-                  <span className="block font-semibold text-forest-900">{t.downloadNames[d.id]}</span>
-                  <span className="ltr text-sm text-muted">PDF · {d.size}</span>
-                </span>
-                <span className="text-sm font-semibold text-forest-700">{t.common.download}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-8"><DocList docs={docs} download={t.common.download} /></div>
+        <p className="mt-6"><Link href={p("/downloads")} className="font-semibold text-forest-700 underline-offset-4 hover:underline">{downloadsText[locale].viewAll} →</Link></p>
       </Section>
 
       {/* FAQ */}

@@ -14,6 +14,10 @@ import { deletePerson, movePerson } from "@/lib/people";
 import { deletePost } from "@/lib/news";
 import { addPhoto, deletePhoto, listPhotos, movePhoto, updatePhoto } from "@/lib/gallery";
 import { BUILTIN_GALLERY } from "@/lib/galleryShared";
+import { unlink } from "node:fs/promises";
+import nodePath from "node:path";
+import { BUILTIN_DOCS, addDoc, deleteDoc, listDocs, moveDoc, updateDoc } from "@/lib/downloads";
+import { DOC_CATEGORIES, type DocCategory } from "@/lib/downloadsShared";
 import { createTestimonial, deleteTestimonial, moveTestimonial, updateTestimonial } from "@/lib/testimonials";
 
 async function clientIp() {
@@ -208,4 +212,52 @@ export async function importSitePhotos() {
   }
   revalidatePath("/admin/gallery");
   redirect(`/admin/gallery?added=${added}`);
+}
+
+export async function saveDoc(formData: FormData) {
+  await requireAdmin();
+  const title = String(formData.get("title") ?? "").trim().slice(0, 160);
+  const cat = String(formData.get("category") ?? "");
+  if (!title) redirect("/admin/downloads?error=required");
+  await updateDoc(Number(formData.get("id")), {
+    title,
+    description: String(formData.get("description") ?? "").trim().slice(0, 300),
+    category: (DOC_CATEGORIES as readonly string[]).includes(cat) ? (cat as DocCategory) : "other",
+    published: formData.get("published") === "on",
+  });
+  revalidatePath("/admin/downloads");
+  redirect("/admin/downloads?saved=1");
+}
+
+export async function removeDoc(formData: FormData) {
+  await requireAdmin();
+  const gone = await deleteDoc(Number(formData.get("id")));
+  // Only files we stored ourselves (random name); the built-in PDFs stay on the site.
+  if (gone && /^[a-f0-9]{32}\.(pdf|docx|xlsx|pptx)$/.test(gone.file) && process.env.UPLOAD_DIR) {
+    await unlink(nodePath.join(process.env.UPLOAD_DIR, "docs", gone.file)).catch(() => undefined);
+  }
+  revalidatePath("/admin/downloads");
+  redirect("/admin/downloads?deleted=1");
+}
+
+export async function reorderDoc(formData: FormData) {
+  await requireAdmin();
+  await moveDoc(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
+  revalidatePath("/admin/downloads");
+  redirect("/admin/downloads");
+}
+
+/** Copies the four PDFs that ship with the website into the list, so staff can rename, hide or remove them. */
+export async function importBuiltinDocs() {
+  await requireAdmin();
+  const have = new Set((await listDocs()).map((d) => d.file));
+  let added = 0;
+  for (const b of BUILTIN_DOCS) {
+    if (have.has(b.file)) continue;
+    const mb = parseFloat(b.size);
+    await addDoc({ title: b.title, description: "", category: b.category, file: b.file, ext: "pdf", size: Math.round(mb * 1024 * 1024), published: true });
+    added++;
+  }
+  revalidatePath("/admin/downloads");
+  redirect(`/admin/downloads?added=${added}`);
 }

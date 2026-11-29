@@ -372,6 +372,7 @@ const en = {
       links: [
         { label: "Parent Portal", desc: "Coming soon", href: "/portal" },
         { label: "Essentials", desc: "Attendance, pick-up, health", href: "/parents#essentials" },
+        { label: "Downloads", desc: "Handbook, outlines and forms", href: "/downloads" },
         { label: "Parents' Handbook", desc: "Policies and procedures", href: "/parents#downloads" },
         { label: "Contact your campus", desc: "Phones, WhatsApp, maps", href: "/contact" },
       ],

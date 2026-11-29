@@ -374,6 +374,7 @@ const ar: Dict = {
       links: [
         { label: "بوابة أولياء الأمور", desc: "قريبًا", href: "/portal" },
         { label: "معلومات أساسية", desc: "الحضور والاستلام والصحة", href: "/parents#essentials" },
+        { label: "التنزيلات", desc: "الدليل والمخططات والنماذج", href: "/downloads" },
         { label: "دليل أولياء الأمور", desc: "السياسات والإجراءات", href: "/parents#downloads" },
         { label: "تواصل مع فرعك", desc: "الهاتف وواتساب والخرائط", href: "/contact" },
       ],

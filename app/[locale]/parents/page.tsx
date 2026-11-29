@@ -2,6 +2,9 @@ import Link from "next/link";
 import { portalDict } from "@/content/portal";
 import { load, pageMeta, type LocaleParams } from "@/lib/page";
 import { downloads } from "@/lib/site";
+import { publicDocs } from "@/lib/downloads";
+import { downloadsText } from "@/lib/downloadsShared";
+import DocList from "@/components/DocList";
 import { DownloadIcon, PageHero, Section, SectionHead } from "@/components/blocks";
 
 export const generateMetadata = pageMeta("/parents", (t) => ({ title: t.nav.parents, description: t.parents.lead }));
@@ -15,10 +18,14 @@ const icons = [
   "M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z",
 ];
 
+// Rendered per request so documents added in the admin panel appear straight away.
+export const dynamic = "force-dynamic";
+
 export default async function Parents(props: LocaleParams) {
   const { t, p, locale } = await load(props);
   const a = t.parents;
   const handbook = downloads[0];
+  const docs = await publicDocs(t.downloadNames);
 
   return (
     <>
@@ -72,19 +79,8 @@ export default async function Parents(props: LocaleParams) {
       {/* Downloads */}
       <Section id="downloads">
         <SectionHead title={t.admissions.downloadsTitle} />
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-          {downloads.map((d) => (
-            <li key={d.id}>
-              <a href={d.file} download className="card flex items-center gap-4 p-5 transition hover:-translate-y-0.5 hover:shadow-lift">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-lime-100 text-forest-700"><DownloadIcon /></span>
-                <span className="flex-1">
-                  <span className="block font-semibold text-forest-900">{t.downloadNames[d.id]}</span>
-                  <span className="ltr text-sm text-muted">PDF · {d.size}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-8"><DocList docs={docs} download={t.common.download} /></div>
+        <p className="mt-6"><Link href={p("/downloads")} className="font-semibold text-forest-700 underline-offset-4 hover:underline">{downloadsText[locale].viewAll} →</Link></p>
       </Section>
     </>
   );
