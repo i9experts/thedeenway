@@ -25,6 +25,8 @@ import { deleteMessage, updateMessage } from "@/lib/messages";
 import { createFaq, deleteFaq, listFaqs, moveFaq, updateFaq } from "@/lib/faqs";
 import { FAQ_CATS, type FaqCat } from "@/lib/faqShared";
 import enDict from "@/content/en";
+import { createLife, deleteLife, listLife, moveLife } from "@/lib/life";
+import { BUILTIN_LIFE_CATS } from "@/lib/lifeShared";
 import { deleteAchievement } from "@/lib/achievements";
 import { deleteAlum, getAlum, moveAlum, setAlumStatus } from "@/lib/alumni";
 import { ALUM_STATUSES, type AlumStatus } from "@/lib/alumniShared";
@@ -434,4 +436,33 @@ export async function removeAchievement(formData: FormData) {
   if (gone?.photo.startsWith("/media/")) await removeUpload(gone.photo);
   revalidatePath("/admin/achievements");
   redirect("/admin/achievements?deleted=1");
+}
+
+export async function removeLife(formData: FormData) {
+  await requireAdmin();
+  const gone = await deleteLife(Number(formData.get("id")));
+  if (gone?.photo.startsWith("/media/")) await removeUpload(gone.photo);
+  revalidatePath("/admin/student-life");
+  redirect("/admin/student-life?deleted=1");
+}
+
+export async function reorderLife(formData: FormData) {
+  await requireAdmin();
+  await moveLife(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
+  revalidatePath("/admin/student-life");
+  redirect("/admin/student-life");
+}
+
+/** Copies the four activities that ship with the website (English) into the list, so staff can edit them. */
+export async function importBuiltinLife() {
+  await requireAdmin();
+  const have = new Set((await listLife()).map((x) => x.title));
+  let added = 0;
+  for (const [i, b] of enDict.home.life.entries()) {
+    if (have.has(b.title)) continue;
+    await createLife({ title: b.title, body: b.text, category: BUILTIN_LIFE_CATS[i] ?? "clubs", photo: `site:${b.image}`, published: true, show_on_home: true });
+    added++;
+  }
+  revalidatePath("/admin/student-life");
+  redirect(`/admin/student-life?added=${added}`);
 }

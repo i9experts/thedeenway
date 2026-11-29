@@ -5,6 +5,8 @@ import HeroSlider from "@/components/HeroSlider";
 import { ReelsStrip } from "@/components/Reels";
 import NewsSection from "@/components/NewsSection";
 import { FaqSection } from "@/components/Faq";
+import { LifeSection } from "@/components/Life";
+import { builtinLife, lifeText } from "@/lib/lifeShared";
 import { AchievementsSection } from "@/components/Achievements";
 import { achievementsText } from "@/lib/achievementsShared";
 import { AlumniSection } from "@/components/Alumni";
@@ -145,23 +147,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
-      {/* School life */}
-      <Section>
-        <SectionHead eyebrow={h.lifeEyebrow} title={h.lifeTitle} />
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {h.life.map((li) => (
-            <figure key={li.title} className="group relative overflow-hidden rounded-[1.5rem]">
-              <div className="aspect-[16/10] overflow-hidden">
-                <Photo name={li.image} alt="" className="!rounded-none transition duration-500 group-hover:scale-105" />
-              </div>
-              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-forest-950/90 via-forest-950/50 to-transparent p-6 pt-16 text-white">
-                <h3 className="text-2xl font-semibold text-white">{li.title}</h3>
-                <p className="mt-1 text-white/85">{li.text}</p>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </Section>
+      {/* School life (built-in activities until staff choose their own in the admin panel) */}
+      <LifeSection initial={builtinLife(h.life)} t={lifeText[locale]} locale={locale} eyebrow={h.lifeEyebrow} title={h.lifeTitle} />
 
       {/* Testimonials (appears once the school has published at least one) */}
       <Testimonials t={testimonialsText[locale]} campusNames={t.campusNames} rtl={localeInfo[locale].dir === "rtl"} />

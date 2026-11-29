@@ -114,3 +114,10 @@ The Contact page has a form (name, mobile, optional email, topic, campus, messag
 - **Public:** `/achievements` — results, awards and milestones, newest first, with category filters (Academic, Qur'an & Hifz, Sports, Competitions & co-curricular, School milestones). The home page shows up to six featured achievements; the section stays hidden until one is featured.
 - **Admin:** `/admin/achievements` — add, edit, hide, feature and delete; title, category, date, who achieved it, campus, details and an optional photo.
 - Code: `lib/achievements.ts` (table `achievements`), `lib/achievementsShared.ts`, `components/Achievements.tsx`, `app/api/achievements`, `app/admin/achievements/save`.
+
+## Student life
+
+- **Public:** `/student-life` — activities, clubs, sports, events and traditions grouped by category (Faith & Tarbiyah, Learning beyond the classroom, Sports & fitness, Clubs & co-curricular, Events & trips, Service & community). The home page "School life" section shows up to six activities ticked for the home page.
+- **Admin:** `/admin/student-life` — add, edit, hide, reorder and delete; upload a photo or pick one of the website's own photos.
+- Until staff add their first activity, the site shows the four built-in activities (translated). "Copy the built-in activities into my list" imports them (in English) for editing.
+- Code: `lib/life.ts` (table `life_items`), `lib/lifeShared.ts`, `components/Life.tsx`, `app/api/student-life`, `app/admin/student-life/save`.

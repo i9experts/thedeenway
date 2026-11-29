@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { locales } from "@/lib/i18n";
 import { site } from "@/lib/site";
 
-const paths = ["", "/about", "/about/founder", "/about/leadership", "/about/faculty", "/careers", "/alumni", "/achievements", "/academics", "/academic-calendar", "/admissions", "/admissions/apply", "/campuses", "/parents", "/news", "/reels", "/gallery", "/downloads", "/faq", "/contact"];
+const paths = ["", "/about", "/about/founder", "/about/leadership", "/about/faculty", "/careers", "/alumni", "/achievements", "/student-life", "/academics", "/academic-calendar", "/admissions", "/admissions/apply", "/campuses", "/parents", "/news", "/reels", "/gallery", "/downloads", "/faq", "/contact"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return paths.flatMap((path) =>

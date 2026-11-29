@@ -356,6 +356,7 @@ const en = {
         { label: "Secondary (SSC)", desc: "Grades 9–10 · AKU-EB", href: "/academics#secondary" },
         { label: "Dream Tahfiz Program", desc: "Hifz alongside school", href: "/academics#tahfiz" },
         { label: "Tarbiyah & co-curricular", desc: "Character beyond the classroom", href: "/academics#tarbiyah" },
+        { label: "Student life", desc: "Activities beyond the classroom", href: "/student-life" },
         { label: "Academic calendar", desc: "Terms, holidays and exams", href: "/academic-calendar" },
       ],
     },
@@ -386,6 +387,7 @@ const en = {
       label: "Media",
       intro: "Celebrations, achievements and moments from our campuses.",
       links: [
+        { label: "Student life", desc: "Activities beyond the classroom", href: "/student-life" },
         { label: "Reel gallery", desc: "Our latest reels", href: "/reels" },
         { label: "Achievements", desc: "Results, awards and milestones", href: "/achievements" },
         { label: "Photo gallery", desc: "Moments from our campuses", href: "/gallery" },
@@ -400,7 +402,7 @@ const en = {
     { image: "tahfiz", eyebrow: "Dream Tahfiz Program", title: "Hifz and schooling, side by side", text: "Memorise the Qur'an with qualified teachers while continuing a full academic education.", cta: "Discover Tahfiz", href: "/academics#tahfiz" },
     { image: "science", eyebrow: "Academic excellence", title: "Curious minds, from KG to AKU-EB SSC", text: "Inquiry-led science, literacy and mathematics — moving beyond rote learning.", cta: "Explore academics", href: "/academics" },
     { image: "cocurricular", eyebrow: "Save the date · 19 December 2026", title: "Students Performance Day — Nurture on Values", text: "An evening of solo, pair and group performances celebrating confidence, creativity and character.", cta: "Event details", href: "/spd-2026/index.html" },
-    { image: "sports", eyebrow: "Student life", title: "Faith, friendship and fair play", text: "Sports Day, debates, dramatic play and community service — Tarbiyah in action.", cta: "School life", href: "/news" },
+    { image: "sports", eyebrow: "Student life", title: "Faith, friendship and fair play", text: "Sports Day, debates, dramatic play and community service — Tarbiyah in action.", cta: "School life", href: "/student-life" },
   ],
   heroUi: { hint: "Move your cursor — bring the light", prev: "Previous slide", next: "Next slide", pause: "Pause slideshow", play: "Play slideshow", slide: "Slide" },
   quickLinks: [
