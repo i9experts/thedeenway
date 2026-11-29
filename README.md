@@ -70,3 +70,7 @@ Shown at `/about/leadership` and `/about/faculty`, managed at `/admin/people` (a
 ## Testimonials
 
 A home-page section fed from `/admin/testimonials` (quote, name, who they are, campus, show/hide, order). It is hidden until at least one testimonial is shown. Needs `DATABASE_URL`.
+
+## News and events
+
+Posts are managed at `/admin/news` (news or event, title, date, summary, full text, time, place, campus, link, photo, show/hide) and shown at `/news`, `/news/<id>` and in a home-page section (three posts, upcoming events first; hidden when there are none). Until the first post, `/news` shows the built-in sample items from the content files. Needs `DATABASE_URL`; photo upload needs `UPLOAD_DIR`.

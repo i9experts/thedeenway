@@ -11,6 +11,7 @@ import { updateApplication } from "@/lib/admissions";
 import { STATUSES, type AppStatus } from "@/lib/admissionsShared";
 import { removeUpload } from "@/lib/uploads";
 import { deletePerson, movePerson } from "@/lib/people";
+import { deletePost } from "@/lib/news";
 import { createTestimonial, deleteTestimonial, moveTestimonial, updateTestimonial } from "@/lib/testimonials";
 
 async function clientIp() {
@@ -157,4 +158,12 @@ export async function reorderTestimonial(formData: FormData) {
   await moveTestimonial(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
   revalidatePath("/admin/testimonials");
   redirect("/admin/testimonials");
+}
+
+export async function removePost(formData: FormData) {
+  await requireAdmin();
+  const gone = await deletePost(Number(formData.get("id")));
+  if (gone?.image.startsWith("/media/")) await removeUpload(gone.image);
+  revalidatePath("/admin/news");
+  redirect("/admin/news?deleted=1");
 }

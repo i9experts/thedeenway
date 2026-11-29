@@ -1,11 +1,45 @@
 import { load, pageMeta, type LocaleParams } from "@/lib/page";
 import { Arrow, PageHero, Photo, Section } from "@/components/blocks";
+import PostCard from "@/components/PostCard";
+import { publicPosts } from "@/lib/news";
+import { newsText } from "@/lib/newsShared";
 
 export const generateMetadata = pageMeta("/news", (t) => ({ title: t.nav.news, description: t.news.lead }));
 
+// Rendered per request so new posts appear straight away.
+export const dynamic = "force-dynamic";
+
 export default async function News(props: LocaleParams) {
-  const { t } = await load(props);
+  const { t, locale } = await load(props);
   const n = t.news;
+  const posts = await publicPosts();
+  if (posts.length > 0) {
+    const nt = newsText[locale];
+    const upcoming = posts.filter((x) => x.upcoming);
+    const rest = posts.filter((x) => !x.upcoming);
+    const grid = (list: typeof posts) => (
+      <ul className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {list.map((x) => <li key={x.id}><PostCard post={x} locale={locale} t={nt} campusNames={t.campusNames} /></li>)}
+      </ul>
+    );
+    return (
+      <>
+        <PageHero eyebrow={n.eyebrow} title={n.title} lead={n.lead} />
+        {upcoming.length > 0 && (
+          <Section>
+            <h2 className="text-3xl font-semibold">{nt.upcoming}</h2>
+            {grid(upcoming)}
+          </Section>
+        )}
+        {rest.length > 0 && (
+          <Section tint={upcoming.length > 0}>
+            <h2 className="text-3xl font-semibold">{nt.latest}</h2>
+            {grid(rest)}
+          </Section>
+        )}
+      </>
+    );
+  }
   const [featured, ...rest] = n.items;
 
   return (
