@@ -155,3 +155,11 @@ The Contact page has a form (name, mobile, optional email, topic, campus, messag
 - **My account:** `/admin/account` — change password, choose email alerts and campus, send a test email, sign out everywhere.
 - **Alerts:** numbers on the Admissions, Visits, Messages, Careers and Alumni tabs and on `/admin/home`. Email alerts go out through Brevo when `BREVO_API_KEY` and `ALERT_FROM_EMAIL` (a sender verified in Brevo) are set in Railway. Emails carry a name, campus and link only.
 - Code: `lib/auth.ts`, `lib/staff.ts` (table `staff`), `lib/staffShared.ts`, `lib/alerts.ts`, `lib/inbox.ts`, `app/admin/staff`, `app/admin/account`, `app/admin/home`.
+
+## Google reviews
+
+- **Public:** a "What families say on Google" section on the home page (overall rating, review count, up to five recent reviews per campus, links to read and write reviews on Google) and a rating badge on each campus on the Campuses page.
+- **Admin:** `/admin/settings` → Google reviews — switch on/off, show or hide the home section, and enter each campus's Google Place ID. The page asks Google about each saved ID and shows the listing it found, or the error.
+- **Setup:** enable "Places API (New)" in Google Cloud, create an API key, and add it in Railway as `GOOGLE_PLACES_API_KEY`. Google bills this API per request; results are kept in memory for an hour (failures for five minutes), so each campus costs roughly one request per language per hour while the site is being visited.
+- Reviews are shown as Google returns them, unedited and unfiltered. Nothing from Google is stored in the database.
+- Code: `lib/google.ts`, `lib/googleShared.ts`, `components/GoogleReviews.tsx`, `app/api/google-reviews`.

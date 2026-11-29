@@ -5,6 +5,8 @@ import HeroSlider from "@/components/HeroSlider";
 import { ReelsStrip } from "@/components/Reels";
 import NewsSection from "@/components/NewsSection";
 import { FaqSection } from "@/components/Faq";
+import GoogleReviews from "@/components/GoogleReviews";
+import { googleText } from "@/lib/googleShared";
 import { LifeSection } from "@/components/Life";
 import { builtinLife, lifeText } from "@/lib/lifeShared";
 import { AchievementsSection } from "@/components/Achievements";
@@ -155,6 +157,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {/* Testimonials (appears once the school has published at least one) */}
       <Testimonials t={testimonialsText[locale]} campusNames={t.campusNames} rtl={localeInfo[locale].dir === "rtl"} />
+
+      {/* Live Google ratings and reviews (set up in the admin panel under Settings) */}
+      <GoogleReviews t={googleText[locale]} locale={locale} campusNames={t.campusNames} />
 
       {/* Featured achievements (appears once the school features at least one) */}
       <AchievementsSection t={achievementsText[locale]} locale={locale} campusNames={t.campusNames} />

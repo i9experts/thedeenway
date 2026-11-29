@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { isAdmin } from "@/lib/auth";
 import { saveSetting } from "@/lib/settings";
 import { validDay, validLink, type AllSettings, type FeeRow } from "@/lib/settingsShared";
+import { validPlaceId } from "@/lib/googleShared";
 import { fees as builtinFees, type CampusId } from "@/lib/site";
 import { CAMPUS_IDS } from "@/lib/admissionsShared";
 import { removeUpload } from "@/lib/uploads";
@@ -78,6 +79,22 @@ export async function saveCampus(f: FormData) {
   if (digits(whatsapp) < 10 || digits(whatsapp) > 13) fail(at, "whatsapp");
   await saveSetting(`campus_${id}`, { address, phones, whatsapp, mapQuery: text(f, "mapQuery", 200) });
   done(at);
+}
+
+export async function saveGoogle(f: FormData) {
+  await requireAdmin();
+  const places: Record<string, string> = {};
+  for (const c of CAMPUS_IDS) {
+    // Accepts a bare Place ID, or one pasted with spaces around it.
+    const id = text(f, `place_${c}`, 300);
+    if (!id) continue;
+    if (!validPlaceId(id)) fail("google", "place");
+    places[c] = id;
+  }
+  const on = f.get("on") === "on";
+  if (on && Object.keys(places).length === 0) fail("google", "noplace");
+  await saveSetting("google", { on, home: f.get("home") === "on", places });
+  done("google");
 }
 
 /** Removes a setting so the website goes back to its built-in value. */

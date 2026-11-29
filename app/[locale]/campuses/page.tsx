@@ -3,6 +3,9 @@ import { mapsUrl } from "@/lib/site";
 import Link from "next/link";
 import { liveCampuses } from "@/lib/settings";
 import { liveVisits } from "@/lib/visits";
+import { googlePlaces } from "@/lib/google";
+import { googleText } from "@/lib/googleShared";
+import { Stars } from "@/components/GoogleReviews";
 import { visitText } from "@/lib/visitsShared";
 import { PageHero, Photo, Section } from "@/components/blocks";
 
@@ -10,7 +13,8 @@ export const generateMetadata = pageMeta("/campuses", (t) => ({ title: t.nav.cam
 
 export default async function Campuses(props: LocaleParams) {
   const { t, locale } = await load(props);
-  const [campuses, visits] = await Promise.all([liveCampuses(), liveVisits()]);
+  const [campuses, visits, places] = await Promise.all([liveCampuses(), liveVisits(), googlePlaces(locale)]);
+  const ratings = Object.fromEntries(places.map((x) => [x.campus, x]));
   const c = t.campusesPage;
 
   return (
@@ -27,6 +31,13 @@ export default async function Campuses(props: LocaleParams) {
                 <p className="text-sm font-semibold text-gold-600">{t.common[cp.city]}</p>
                 <h2 className="mt-1 text-3xl font-semibold sm:text-4xl">{t.campusNames[cp.id]}</h2>
                 <p className="ltr mt-4 text-lg text-muted">{cp.address}</p>
+                {ratings[cp.id] && (
+                  <a href={ratings[cp.id].mapsUrl} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-sm font-semibold text-forest-900 hover:bg-cream">
+                    <Stars value={ratings[cp.id].rating} label={`${ratings[cp.id].rating.toFixed(1)} ${googleText[locale].outOf}`} size={16} />
+                    <span className="ltr">{ratings[cp.id].rating.toFixed(1)}</span>
+                    <span className="font-normal text-muted">· <span className="ltr">{ratings[cp.id].count.toLocaleString("en")}</span> {googleText[locale].reviews} · Google</span>
+                  </a>
+                )}
                 <ul className="mt-6 space-y-2">
                   {cp.phones.map((ph) => (
                     <li key={ph.tel}>

@@ -8,7 +8,8 @@ import { SPD_UNTIL } from "@/lib/settingsShared";
 import { todayKarachi } from "@/lib/newsShared";
 import { site } from "@/lib/site";
 import en from "@/content/en";
-import { resetSetting, saveCampus, saveContact, saveEvent, saveFees, saveNotice } from "./actions";
+import { checkPlace, googleKeySet, googleSetting } from "@/lib/google";
+import { resetSetting, saveCampus, saveContact, saveEvent, saveFees, saveGoogle, saveNotice } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,8 @@ const errors: Record<string, string> = {
   link: "The link must be a page on this site (like /news) or a full https:// address. A button needs both its wording and its link.",
   date: "Please choose a valid date.",
   title: "Please enter a title for the banner.",
+  place: "That does not look like a Google Place ID. It is a long code with no spaces, usually starting with ChIJ.",
+  noplace: "Enter at least one campus's Place ID before switching Google reviews on.",
   amount: "Please enter every fee as a whole number of rupees, with no commas.",
   email: "Please enter a valid email address.",
   address: "Please enter the address.",
@@ -44,7 +47,10 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
   if (!(await isAdmin("settings"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const q = await searchParams;
-  const [s, campuses, fees] = await Promise.all([getSettings(), liveCampuses(), liveFees()]);
+  const [s, campuses, fees, google] = await Promise.all([getSettings(), liveCampuses(), liveFees(), googleSetting()]);
+  const googleKey = googleKeySet();
+  // Asks Google about each saved Place ID, so staff can see at once whether it is the right listing.
+  const checks: Record<string, { ok: boolean; detail: string }> = Object.fromEntries(googleKey ? await Promise.all(Object.entries(google.places).map(async ([c, id]) => [c, await checkPlace(id)] as const)) : []);
   const today = todayKarachi();
   const n = s.notice, ev = s.event;
   const evMode = ev?.mode ?? "builtin";
@@ -55,7 +61,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
       {q.error && q.at === at && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-800">{errors[q.error] ?? "Something went wrong. Please try again."} Nothing was changed.</p>}
     </>
   );
-  const nav = [["notice", "Urgent notice"], ["slides", "Hero slides"], ["event", "Event banner"], ["fees", "Fees"], ["contact", "Email & office hours"], ...campuses.map((c) => [`campus-${c.id}`, en.campusNames[c.id]])];
+  const nav = [["notice", "Urgent notice"], ["slides", "Hero slides"], ["event", "Event banner"], ["google", "Google reviews"], ["fees", "Fees"], ["contact", "Email & office hours"], ...campuses.map((c) => [`campus-${c.id}`, en.campusNames[c.id]])];
 
   return (
     <AdminShell signedIn tab="settings">
@@ -143,6 +149,36 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
             </div>
           </div>
           <button className={`${save} mt-5`}>Save banner</button>
+        </form>
+      </section>
+
+      {/* Google reviews */}
+      <section id="google" className="card mt-6 scroll-mt-24 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-semibold">Google reviews</h2><span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${google.on && googleKey ? "bg-lime-100 text-forest-800" : "bg-line text-muted"}`}>{!googleKey ? "API key not set" : google.on ? "Showing on the website" : "Off"}</span></div>
+        <p className="mb-4 mt-1 max-w-3xl text-muted">Shows each campus&apos;s live Google rating and its most recent reviews, straight from Google. Reviews cannot be edited or hidden one by one here; they appear as posted on Google, refreshed about once an hour.</p>
+        <Note at="google" />
+        {!googleKey && (
+          <div className="mb-5 rounded-xl border border-gold-300 bg-gold-100 px-4 py-3 text-forest-950">
+            <p className="font-semibold">One step in Railway is needed first</p>
+            <p className="mt-1">In Google Cloud, switch on &ldquo;Places API (New)&rdquo; and create an API key. Then add it to the <b>thedeenway</b> service in Railway as <code className="rounded bg-white px-1.5">GOOGLE_PLACES_API_KEY</code>. You can enter the Place IDs below now; they will start working once the key is added.</p>
+          </div>
+        )}
+        <form action={saveGoogle}>
+          <div className="grid gap-4 lg:grid-cols-3">
+            {campuses.map((c) => (
+              <div key={c.id}>
+                <label htmlFor={`g-${c.id}`} className={label}>{en.campusNames[c.id]} Place ID {opt}</label>
+                <input id={`g-${c.id}`} name={`place_${c.id}`} maxLength={300} defaultValue={google.places[c.id] ?? ""} placeholder="ChIJ…" autoComplete="off" className={`${input} font-mono text-sm`} />
+                {checks[c.id] && <p className={`mt-1 text-sm ${checks[c.id].ok ? "font-semibold text-forest-800" : "text-red-700"}`}>{checks[c.id].ok ? "Connected: " : "Not working: "}{checks[c.id].detail}</p>}
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-sm text-muted">A Place ID is Google&apos;s code for a business listing. Search for &ldquo;Google Place ID Finder&rdquo;, type the campus name, and copy the code that starts with ChIJ. Leave a campus empty if it has no Google listing.</p>
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+            <label className="flex items-center gap-2.5"><input type="checkbox" name="on" defaultChecked={google.on} className="h-4 w-4 accent-[#156a3d]" /><span className="font-semibold text-forest-900">Show Google ratings on the website</span></label>
+            <label className="flex items-center gap-2.5"><input type="checkbox" name="home" defaultChecked={google.home} className="h-4 w-4 accent-[#156a3d]" /><span className="font-semibold text-forest-900">Show the reviews section on the home page</span></label>
+          </div>
+          <button className={`${save} mt-5`}>Save Google reviews</button>
         </form>
       </section>
 
