@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { WhatsAppText } from "@/lib/whatsappShared";
+import { track } from "@/lib/analyticsShared";
 
 function Icon({ size = 28 }: { size?: number }) {
   return (
@@ -53,7 +54,7 @@ export default function WhatsAppButton({ t, greeting, message, items }: { t: Wha
           <ul className="divide-y divide-line">
             {items.map((c) => (
               <li key={c.id}>
-                <a href={link(c.number)} target="_blank" rel="noopener" className="flex items-center gap-3 px-4 py-3 hover:bg-cream">
+                <a href={link(c.number)} target="_blank" rel="noopener" onClick={() => track("whatsapp_click", { campus: c.id })} className="flex items-center gap-3 px-4 py-3 hover:bg-cream">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-lime-100 text-[#1f8a4c]"><Icon size={20} /></span>
                   <span className="min-w-0">
                     <span className="block font-semibold text-forest-900">{c.name}</span>
@@ -66,7 +67,7 @@ export default function WhatsAppButton({ t, greeting, message, items }: { t: Wha
         </div>
       )}
       {items.length === 1 ? (
-        <a href={link(items[0].number)} target="_blank" rel="noopener" aria-label={`${t.label} (${t.opens})`} title={t.label} className={round}><Icon /></a>
+        <a href={link(items[0].number)} target="_blank" rel="noopener" onClick={() => track("whatsapp_click", { campus: items[0].id })} aria-label={`${t.label} (${t.opens})`} title={t.label} className={round}><Icon /></a>
       ) : (
         <button ref={toggle} type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="wa-panel" aria-label={t.label} title={t.label} className={round}><Icon /></button>
       )}

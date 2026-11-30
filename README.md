@@ -177,3 +177,10 @@ The Contact page has a form (name, mobile, optional email, topic, campus, messag
 - **Admin:** `/admin/settings` → Google Maps — on/off, which pages, and an optional pasted Google "Embed a map" code per campus, with a live preview. Only genuine `https://www.google.com/maps/embed?pb=…` addresses are accepted.
 - With nothing pasted, each map is a Google Maps search for the campus (its map search or address from Settings). No API key is needed. On by default.
 - Code: `lib/mapsShared.ts`, `components/CampusMap.tsx`, `liveMaps()` in `lib/settings.ts`.
+
+## Google Analytics
+
+- **Admin:** `/admin/settings` → Google Analytics — the GA4 Measurement ID (`G-…`), an on/off switch, and "Ask visitors first" (a cookie notice; the tag loads only after Accept, and the answer is remembered in the browser).
+- **Public:** the Google tag loads on public pages only, never in the admin panel. Off until an ID is saved and switched on.
+- **Events sent:** `generate_lead` with `form` = `admission`, `campus_visit`, `contact`, `alumni` or `job_application` when a form is sent successfully, and `whatsapp_click` with the campus. No names or contact details are sent.
+- Code: `components/Analytics.tsx`, `lib/analyticsShared.ts` (`track()`), `liveAnalytics()` in `lib/settings.ts`.

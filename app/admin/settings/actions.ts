@@ -7,6 +7,7 @@ import { saveSetting } from "@/lib/settings";
 import { validDay, validLink, type AllSettings, type FeeRow } from "@/lib/settingsShared";
 import { validPlaceId } from "@/lib/googleShared";
 import { embedFromPaste } from "@/lib/mapsShared";
+import { validMeasurementId } from "@/lib/analyticsShared";
 import { fees as builtinFees, type CampusId } from "@/lib/site";
 import { CAMPUS_IDS } from "@/lib/admissionsShared";
 import { removeUpload } from "@/lib/uploads";
@@ -117,6 +118,16 @@ export async function saveMaps(f: FormData) {
   }
   await saveSetting("maps", { on: f.get("on") === "on", campusesPage: f.get("campusesPage") === "on", contactPage: f.get("contactPage") === "on", embeds });
   done("maps");
+}
+
+export async function saveAnalytics(f: FormData) {
+  await requireAdmin();
+  const id = text(f, "id", 30).toUpperCase();
+  const on = f.get("on") === "on";
+  if (id && !validMeasurementId(id)) fail("analytics", "gaid");
+  if (on && !id) fail("analytics", "noid");
+  await saveSetting("analytics", { on, id, consent: f.get("consent") === "on" });
+  done("analytics");
 }
 
 /** Removes a setting so the website goes back to its built-in value. */

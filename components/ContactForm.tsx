@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analyticsShared";
 import { useState, type FormEvent } from "react";
 import { TOPICS, type ContactText } from "@/lib/contactShared";
 
@@ -29,7 +30,10 @@ export default function ContactForm({ t, locale, campuses }: { t: ContactText; l
     try {
       const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...data, locale }) });
       const out = await res.json().catch(() => ({}));
-      if (res.ok && out.ok) setDone(true);
+      if (res.ok && out.ok) {
+        track("generate_lead", { form: "contact" });
+        setDone(true);
+      }
       else if (out.error === "fix") {
         const map: Record<string, string> = { name: t.errRequired, phone: t.errPhone, email: t.errEmail, message: t.errShort };
         setErrors(Object.fromEntries((out.invalid as string[]).map((k) => [k, map[k] ?? t.errRequired])));

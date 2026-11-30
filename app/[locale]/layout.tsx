@@ -12,7 +12,9 @@ import Footer from "@/components/Footer";
 import { getDict } from "@/content";
 import { isLocale, localeInfo, locales } from "@/lib/i18n";
 import { site } from "@/lib/site";
-import { liveCampuses, liveEmail, liveNotice, liveWhatsApp } from "@/lib/settings";
+import { liveAnalytics, liveCampuses, liveEmail, liveNotice, liveWhatsApp } from "@/lib/settings";
+import { analyticsText, validMeasurementId } from "@/lib/analyticsShared";
+import Analytics from "@/components/Analytics";
 import { whatsappText } from "@/lib/whatsappShared";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { linkFor } from "@/lib/settingsShared";
@@ -60,7 +62,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!isLocale(locale)) notFound();
   const t = getDict(locale);
   const info = localeInfo[locale];
-  const [campuses, email, notice, wa] = await Promise.all([liveCampuses(), liveEmail(), liveNotice(), liveWhatsApp()]);
+  const [campuses, email, notice, wa, ga] = await Promise.all([liveCampuses(), liveEmail(), liveNotice(), liveWhatsApp(), liveAnalytics()]);
   const waText = whatsappText[locale];
 
   const schema = {
@@ -87,6 +89,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <main id="main">{children}</main>
         <Footer locale={locale} t={t} campuses={campuses} email={email} />
         {wa.on && <WhatsAppButton t={waText} greeting={wa.greeting || waText.greeting} message={wa.message || waText.message} items={campuses.filter((c) => wa.campuses.includes(c.id) && /^\d{10,15}$/.test(c.whatsapp)).map((c) => ({ id: c.id, name: t.campusNames[c.id], number: c.whatsapp }))} />}
+        {ga.on && validMeasurementId(ga.id) && <Analytics id={ga.id} consent={ga.consent} t={analyticsText[locale]} />}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       </body>
     </html>

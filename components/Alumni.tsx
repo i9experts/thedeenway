@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analyticsShared";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { ALUM_MIN_YEAR, type AlumniText, type PublicAlum } from "@/lib/alumniShared";
@@ -89,7 +90,10 @@ export function AlumniForm({ t, campuses }: { t: AlumniText; campuses: { id: str
     try {
       const res = await fetch("/api/alumni", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...data, consent: data.consent === "on" }) });
       const out = await res.json().catch(() => ({}));
-      if (res.ok && out.ok) setDone(true);
+      if (res.ok && out.ok) {
+        track("generate_lead", { form: "alumni" });
+        setDone(true);
+      }
       else if (out.error === "fix") {
         setErrors(Object.fromEntries((out.invalid as string[]).map((k) => [k, msg[k] ?? t.errRequired])));
         setBanner(t.errRequired);

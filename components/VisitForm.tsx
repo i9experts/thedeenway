@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analyticsShared";
 import { useState, type FormEvent } from "react";
 import { longDay, visitDayProblem, type VisitText } from "@/lib/visitsShared";
 
@@ -38,6 +39,7 @@ export default function VisitForm({ t, locale, campuses, slots, days, closed, to
     try {
       const res = await fetch("/api/visits", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...data, locale }) });
       const out = await res.json().catch(() => ({}));
+      if (res.ok && out.ok) track("generate_lead", { form: "campus_visit", campus: data.campus });
       if (res.ok && out.ok) setDone({ day: data.date, slot: data.time, campus: campuses.find((c) => c.id === data.campus)?.name ?? "" });
       else if (out.error === "fix") {
         setErrors(Object.fromEntries(Object.entries(out.invalid as Record<string, string>).map(([k, v]) => [k, msg[v] ?? t.errRequired])));

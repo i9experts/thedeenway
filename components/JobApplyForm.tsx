@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analyticsShared";
 import { useState, type FormEvent } from "react";
 import type { CareersText } from "@/lib/careersShared";
 import { MAX_CV_BYTES } from "@/lib/careersShared";
@@ -33,7 +34,10 @@ export default function JobApplyForm({ t, jobId, uploads }: { t: CareersText; jo
     try {
       const res = await fetch("/api/careers", { method: "POST", body: data });
       const out = await res.json().catch(() => ({}));
-      if (res.ok && out.ok) setDone(true);
+      if (res.ok && out.ok) {
+        track("generate_lead", { form: "job_application" });
+        setDone(true);
+      }
       else if (out.error === "fix") {
         const map: Record<string, string> = { name: t.errRequired, phone: t.errPhone, email: t.errEmail, experience: t.errRequired };
         setErrors(Object.fromEntries((out.invalid as string[]).map((k) => [k, map[k] ?? t.errRequired])));

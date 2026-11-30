@@ -4,6 +4,7 @@ import { campuses as builtinCampuses, fees as builtinFees, site, type CampusId }
 import { todayKarachi } from "./newsShared";
 import { DEFAULT_WHATSAPP, type WhatsAppSetting } from "./whatsappShared";
 import { DEFAULT_MAPS, type MapsSetting } from "./mapsShared";
+import { DEFAULT_ANALYTICS, type AnalyticsSetting } from "./analyticsShared";
 import { SPD_UNTIL, telOf, type AllSettings, type FeeRow, type Notice } from "./settingsShared";
 
 // Site settings edited in the admin panel. One row per setting; anything not set uses the value built into the website.
@@ -70,6 +71,10 @@ export async function liveWhatsApp(): Promise<WhatsAppSetting> {
 /** Embedded Google Maps: the saved choices, or on for both pages using each campus's map search. */
 export async function liveMaps(): Promise<MapsSetting> {
   return { ...DEFAULT_MAPS, ...((await getSettings()).maps ?? {}) };
+}
+/** Google Analytics: off until staff enter a Measurement ID and switch it on. */
+export async function liveAnalytics(): Promise<AnalyticsSetting> {
+  return { ...DEFAULT_ANALYTICS, ...((await getSettings()).analytics ?? {}) };
 }
 export async function liveEmail() {
   return (await getSettings()).contact?.email || site.email;

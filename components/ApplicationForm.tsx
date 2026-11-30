@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analyticsShared";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import type { AdmissionsDict } from "@/content/admissions";
@@ -90,6 +91,7 @@ export default function ApplicationForm({ t, grades, campuses, locale, uploads }
       const res = await fetch("/api/admissions", { method: "POST", body });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.appNo) {
+        track("generate_lead", { form: "admission" });
         setAppNo(data.appNo);
         scrollTop();
       } else if (data.error === "fix" && Array.isArray(data.invalid)) {

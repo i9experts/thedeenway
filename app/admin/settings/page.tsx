@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import AdminShell from "@/components/admin/Shell";
 import { isAdmin } from "@/lib/auth";
 import { dbConfigured } from "@/lib/db";
-import { getSettings, liveCampuses, liveFees, liveMaps, liveWhatsApp } from "@/lib/settings";
+import { getSettings, liveAnalytics, liveCampuses, liveFees, liveMaps, liveWhatsApp } from "@/lib/settings";
 import { mapSrc } from "@/lib/mapsShared";
 import { whatsappText } from "@/lib/whatsappShared";
 import { SPD_UNTIL } from "@/lib/settingsShared";
@@ -11,7 +11,7 @@ import { todayKarachi } from "@/lib/newsShared";
 import { site } from "@/lib/site";
 import en from "@/content/en";
 import { checkPlace, googleKeySet, googleSetting } from "@/lib/google";
-import { resetSetting, saveCampus, saveContact, saveEvent, saveFees, saveGoogle, saveMaps, saveNotice, saveWhatsApp } from "./actions";
+import { resetSetting, saveCampus, saveContact, saveEvent, saveFees, saveAnalytics, saveGoogle, saveMaps, saveNotice, saveWhatsApp } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +23,8 @@ const errors: Record<string, string> = {
   place: "That does not look like a Google Place ID. It is a long code with no spaces, usually starting with ChIJ.",
   noplace: "Enter at least one campus's Place ID before switching Google reviews on.",
   embed: "That is not a Google Maps embed code. In Google Maps choose Share, then Embed a map, then Copy HTML, and paste all of it.",
+  gaid: "That is not a Measurement ID. It looks like G-AB12CD34EF. An ID starting with UA- or GTM- will not work here.",
+  noid: "Enter your Measurement ID before switching Google Analytics on.",
   nocampus: "Tick at least one campus before switching the WhatsApp button on.",
   amount: "Please enter every fee as a whole number of rupees, with no commas.",
   email: "Please enter a valid email address.",
@@ -51,7 +53,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
   if (!(await isAdmin("settings"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const q = await searchParams;
-  const [s, campuses, fees, google, wa, maps] = await Promise.all([getSettings(), liveCampuses(), liveFees(), googleSetting(), liveWhatsApp(), liveMaps()]);
+  const [s, campuses, fees, google, wa, maps, ga] = await Promise.all([getSettings(), liveCampuses(), liveFees(), googleSetting(), liveWhatsApp(), liveMaps(), liveAnalytics()]);
   const googleKey = googleKeySet();
   // Asks Google about each saved Place ID, so staff can see at once whether it is the right listing.
   const checks: Record<string, { ok: boolean; detail: string }> = Object.fromEntries(googleKey ? await Promise.all(Object.entries(google.places).map(async ([c, id]) => [c, await checkPlace(id)] as const)) : []);
@@ -65,7 +67,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
       {q.error && q.at === at && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-800">{errors[q.error] ?? "Something went wrong. Please try again."} Nothing was changed.</p>}
     </>
   );
-  const nav = [["notice", "Urgent notice"], ["slides", "Hero slides"], ["event", "Event banner"], ["whatsapp", "WhatsApp button"], ["maps", "Google Maps"], ["google", "Google reviews"], ["fees", "Fees"], ["contact", "Email & office hours"], ...campuses.map((c) => [`campus-${c.id}`, en.campusNames[c.id]])];
+  const nav = [["notice", "Urgent notice"], ["slides", "Hero slides"], ["event", "Event banner"], ["whatsapp", "WhatsApp button"], ["maps", "Google Maps"], ["google", "Google reviews"], ["analytics", "Google Analytics"], ["fees", "Fees"], ["contact", "Email & office hours"], ...campuses.map((c) => [`campus-${c.id}`, en.campusNames[c.id]])];
 
   return (
     <AdminShell signedIn tab="settings">
@@ -239,6 +241,23 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
             <label className="flex items-center gap-2.5"><input type="checkbox" name="home" defaultChecked={google.home} className="h-4 w-4 accent-[#156a3d]" /><span className="font-semibold text-forest-900">Show the reviews section on the home page</span></label>
           </div>
           <button className={`${save} mt-5`}>Save Google reviews</button>
+        </form>
+      </section>
+
+      {/* Google Analytics */}
+      <section id="analytics" className="card mt-6 scroll-mt-24 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-semibold">Google Analytics</h2><span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${ga.on && ga.id ? "bg-lime-100 text-forest-800" : "bg-line text-muted"}`}>{ga.on && ga.id ? (ga.consent ? "Counting visitors who accept" : "Counting visitors") : "Off"}</span></div>
+        <p className="mb-4 mt-1 max-w-3xl text-muted">Counts visits to the public website in your Google Analytics account: which pages people read, where they come from, and how many send an application, visit request or message, or start a WhatsApp chat. The admin panel is never counted.</p>
+        <Note at="analytics" />
+        <form action={saveAnalytics}>
+          <label htmlFor="ga-id" className={label}>Measurement ID</label>
+          <input id="ga-id" name="id" maxLength={30} defaultValue={ga.id} placeholder="G-XXXXXXXXXX" autoComplete="off" className={`${input} max-w-xs font-mono`} />
+          <p className="mt-1 text-sm text-muted">In Google Analytics: Admin → Data streams → your website stream. It starts with &ldquo;G-&rdquo;.</p>
+          <div className="mt-4 space-y-2">
+            <label className="flex items-center gap-2.5"><input type="checkbox" name="on" defaultChecked={ga.on} className="h-4 w-4 accent-[#156a3d]" /><span className="font-semibold text-forest-900">Switch Google Analytics on</span></label>
+            <label className="flex items-start gap-2.5"><input type="checkbox" name="consent" defaultChecked={ga.consent} className="mt-1 h-4 w-4 accent-[#156a3d]" /><span><span className="font-semibold text-forest-900">Ask visitors first</span> <span className="text-muted">Shows a cookie notice and only counts visitors who press Accept. Expect lower numbers. Tick this if you want visitors from Europe or the UK to be asked.</span></span></label>
+          </div>
+          <button className={`${save} mt-5`}>Save Google Analytics</button>
         </form>
       </section>
 
