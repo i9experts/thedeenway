@@ -3,13 +3,14 @@ import { redirect } from "next/navigation";
 import AdminShell from "@/components/admin/Shell";
 import { isAdmin } from "@/lib/auth";
 import { dbConfigured } from "@/lib/db";
-import { getSettings, liveCampuses, liveFees } from "@/lib/settings";
+import { getSettings, liveCampuses, liveFees, liveWhatsApp } from "@/lib/settings";
+import { whatsappText } from "@/lib/whatsappShared";
 import { SPD_UNTIL } from "@/lib/settingsShared";
 import { todayKarachi } from "@/lib/newsShared";
 import { site } from "@/lib/site";
 import en from "@/content/en";
 import { checkPlace, googleKeySet, googleSetting } from "@/lib/google";
-import { resetSetting, saveCampus, saveContact, saveEvent, saveFees, saveGoogle, saveNotice } from "./actions";
+import { resetSetting, saveCampus, saveContact, saveEvent, saveFees, saveGoogle, saveNotice, saveWhatsApp } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,7 @@ const errors: Record<string, string> = {
   title: "Please enter a title for the banner.",
   place: "That does not look like a Google Place ID. It is a long code with no spaces, usually starting with ChIJ.",
   noplace: "Enter at least one campus's Place ID before switching Google reviews on.",
+  nocampus: "Tick at least one campus before switching the WhatsApp button on.",
   amount: "Please enter every fee as a whole number of rupees, with no commas.",
   email: "Please enter a valid email address.",
   address: "Please enter the address.",
@@ -47,7 +49,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
   if (!(await isAdmin("settings"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const q = await searchParams;
-  const [s, campuses, fees, google] = await Promise.all([getSettings(), liveCampuses(), liveFees(), googleSetting()]);
+  const [s, campuses, fees, google, wa] = await Promise.all([getSettings(), liveCampuses(), liveFees(), googleSetting(), liveWhatsApp()]);
   const googleKey = googleKeySet();
   // Asks Google about each saved Place ID, so staff can see at once whether it is the right listing.
   const checks: Record<string, { ok: boolean; detail: string }> = Object.fromEntries(googleKey ? await Promise.all(Object.entries(google.places).map(async ([c, id]) => [c, await checkPlace(id)] as const)) : []);
@@ -61,7 +63,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
       {q.error && q.at === at && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-800">{errors[q.error] ?? "Something went wrong. Please try again."} Nothing was changed.</p>}
     </>
   );
-  const nav = [["notice", "Urgent notice"], ["slides", "Hero slides"], ["event", "Event banner"], ["google", "Google reviews"], ["fees", "Fees"], ["contact", "Email & office hours"], ...campuses.map((c) => [`campus-${c.id}`, en.campusNames[c.id]])];
+  const nav = [["notice", "Urgent notice"], ["slides", "Hero slides"], ["event", "Event banner"], ["whatsapp", "WhatsApp button"], ["google", "Google reviews"], ["fees", "Fees"], ["contact", "Email & office hours"], ...campuses.map((c) => [`campus-${c.id}`, en.campusNames[c.id]])];
 
   return (
     <AdminShell signedIn tab="settings">
@@ -150,6 +152,35 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
           </div>
           <button className={`${save} mt-5`}>Save banner</button>
         </form>
+      </section>
+
+      {/* WhatsApp chat button */}
+      <section id="whatsapp" className="card mt-6 scroll-mt-24 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-semibold">WhatsApp chat button</h2><span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${wa.on ? "bg-lime-100 text-forest-800" : "bg-line text-muted"}`}>{wa.on ? "Showing on every page" : "Off"}</span></div>
+        <p className="mb-4 mt-1 max-w-3xl text-muted">The green button in the corner of every page. With more than one campus it asks the visitor which campus to chat with; with one it opens the chat directly. It uses each campus&apos;s WhatsApp number from the campus boxes further down this page.</p>
+        <Note at="whatsapp" />
+        <form action={saveWhatsApp}>
+          <label className="flex items-center gap-2.5"><input type="checkbox" name="on" defaultChecked={wa.on} className="h-4 w-4 accent-[#156a3d]" /><span className="font-semibold text-forest-900">Show the WhatsApp button on the website</span></label>
+          <fieldset className="mt-4">
+            <legend className={label}>Campuses visitors can chat with</legend>
+            <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+              {campuses.map((c) => <label key={c.id} className="flex items-center gap-2.5"><input type="checkbox" name={`campus_${c.id}`} defaultChecked={wa.campuses.includes(c.id)} className="h-4 w-4 accent-[#156a3d]" /><span>{en.campusNames[c.id]} <span className="ltr text-muted">+{c.whatsapp}</span></span></label>)}
+            </div>
+          </fieldset>
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <div>
+              <label htmlFor="wa-greeting" className={label}>Greeting in the pop-up {opt}</label>
+              <input id="wa-greeting" name="greeting" maxLength={160} defaultValue={wa.greeting} dir="auto" placeholder={whatsappText.en.greeting} className={input} />
+            </div>
+            <div>
+              <label htmlFor="wa-message" className={label}>Message already typed for the visitor {opt}</label>
+              <input id="wa-message" name="message" maxLength={300} defaultValue={wa.message} dir="auto" placeholder={whatsappText.en.message} className={input} />
+            </div>
+          </div>
+          <p className="mt-2 text-sm text-muted">Leave these two empty to use the built-in wording, which is translated into Urdu and Arabic. Anything you type is shown as typed in every language.</p>
+          <button className={`${save} mt-5`}>Save WhatsApp button</button>
+        </form>
+        {s.whatsapp && <Reset k="whatsapp" />}
       </section>
 
       {/* Google reviews */}

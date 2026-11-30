@@ -163,3 +163,10 @@ The Contact page has a form (name, mobile, optional email, topic, campus, messag
 - **Setup:** enable "Places API (New)" in Google Cloud, create an API key, and add it in Railway as `GOOGLE_PLACES_API_KEY`. Google bills this API per request; results are kept in memory for an hour (failures for five minutes), so each campus costs roughly one request per language per hour while the site is being visited.
 - Reviews are shown as Google returns them, unedited and unfiltered. Nothing from Google is stored in the database.
 - Code: `lib/google.ts`, `lib/googleShared.ts`, `components/GoogleReviews.tsx`, `app/api/google-reviews`.
+
+## WhatsApp chat button
+
+- **Public:** a floating green button on every public page (not the admin panel). With several campuses it opens a small chooser; with one it opens the chat directly. Links go to `wa.me/<campus number>` with a message already typed.
+- **Admin:** `/admin/settings` → WhatsApp chat button — on/off, which campuses, the greeting and the pre-typed message. The numbers are each campus's WhatsApp number from the campus boxes on the same page.
+- On by default for all three campuses with built-in, translated wording. Stored in the `settings` table under `whatsapp`.
+- Code: `components/WhatsAppButton.tsx`, `lib/whatsappShared.ts`, `liveWhatsApp()` in `lib/settings.ts`.

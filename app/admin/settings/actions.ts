@@ -97,11 +97,20 @@ export async function saveGoogle(f: FormData) {
   done("google");
 }
 
+export async function saveWhatsApp(f: FormData) {
+  await requireAdmin();
+  const on = f.get("on") === "on";
+  const campuses = CAMPUS_IDS.filter((c) => f.get(`campus_${c}`) === "on");
+  if (on && campuses.length === 0) fail("whatsapp", "nocampus");
+  await saveSetting("whatsapp", { on, campuses, greeting: text(f, "greeting", 160), message: text(f, "message", 300) });
+  done("whatsapp");
+}
+
 /** Removes a setting so the website goes back to its built-in value. */
 export async function resetSetting(f: FormData) {
   await requireAdmin();
   const key = text(f, "key", 30);
-  const allowed = ["notice", "event", "fees", "contact", ...CAMPUS_IDS.map((c) => `campus_${c}`)];
+  const allowed = ["notice", "event", "fees", "contact", "whatsapp", ...CAMPUS_IDS.map((c) => `campus_${c}`)];
   if (!allowed.includes(key)) redirect("/admin/settings");
   await saveSetting(key as keyof AllSettings, null);
   done(key.replace("_", "-"));

@@ -12,7 +12,9 @@ import Footer from "@/components/Footer";
 import { getDict } from "@/content";
 import { isLocale, localeInfo, locales } from "@/lib/i18n";
 import { site } from "@/lib/site";
-import { liveCampuses, liveEmail, liveNotice } from "@/lib/settings";
+import { liveCampuses, liveEmail, liveNotice, liveWhatsApp } from "@/lib/settings";
+import { whatsappText } from "@/lib/whatsappShared";
+import WhatsAppButton from "@/components/WhatsAppButton";
 import { linkFor } from "@/lib/settingsShared";
 
 // Rendered per request, so changes made in the admin panel (notice bar, phone numbers, slides) show straight away.
@@ -58,7 +60,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!isLocale(locale)) notFound();
   const t = getDict(locale);
   const info = localeInfo[locale];
-  const [campuses, email, notice] = await Promise.all([liveCampuses(), liveEmail(), liveNotice()]);
+  const [campuses, email, notice, wa] = await Promise.all([liveCampuses(), liveEmail(), liveNotice(), liveWhatsApp()]);
+  const waText = whatsappText[locale];
 
   const schema = {
     "@context": "https://schema.org",
@@ -83,6 +86,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <Header locale={locale} t={{ nav: t.nav, menu: t.menu, campusNames: t.campusNames, common: t.common, meta: t.meta }} campuses={campuses} email={email} />
         <main id="main">{children}</main>
         <Footer locale={locale} t={t} campuses={campuses} email={email} />
+        {wa.on && <WhatsAppButton t={waText} greeting={wa.greeting || waText.greeting} message={wa.message || waText.message} items={campuses.filter((c) => wa.campuses.includes(c.id) && /^\d{10,15}$/.test(c.whatsapp)).map((c) => ({ id: c.id, name: t.campusNames[c.id], number: c.whatsapp }))} />}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       </body>
     </html>

@@ -2,6 +2,7 @@ import "server-only";
 import { dbConfigured, pool } from "./db";
 import { campuses as builtinCampuses, fees as builtinFees, site, type CampusId } from "./site";
 import { todayKarachi } from "./newsShared";
+import { DEFAULT_WHATSAPP, type WhatsAppSetting } from "./whatsappShared";
 import { SPD_UNTIL, telOf, type AllSettings, type FeeRow, type Notice } from "./settingsShared";
 
 // Site settings edited in the admin panel. One row per setting; anything not set uses the value built into the website.
@@ -60,6 +61,10 @@ export type LiveCampus = Awaited<ReturnType<typeof liveCampuses>>[number];
 export async function liveFees(): Promise<{ rows: readonly FeeRow[]; note: string }> {
   const f = (await getSettings()).fees;
   return f ? { rows: f.rows, note: f.note } : { rows: builtinFees, note: "" };
+}
+/** The floating WhatsApp button: the saved choices, or on for every campus. */
+export async function liveWhatsApp(): Promise<WhatsAppSetting> {
+  return { ...DEFAULT_WHATSAPP, ...((await getSettings()).whatsapp ?? {}) };
 }
 export async function liveEmail() {
   return (await getSettings()).contact?.email || site.email;
