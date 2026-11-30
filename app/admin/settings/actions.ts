@@ -6,6 +6,7 @@ import { isAdmin } from "@/lib/auth";
 import { saveSetting } from "@/lib/settings";
 import { validDay, validLink, type AllSettings, type FeeRow } from "@/lib/settingsShared";
 import { validPlaceId } from "@/lib/googleShared";
+import { embedFromPaste } from "@/lib/mapsShared";
 import { fees as builtinFees, type CampusId } from "@/lib/site";
 import { CAMPUS_IDS } from "@/lib/admissionsShared";
 import { removeUpload } from "@/lib/uploads";
@@ -106,11 +107,23 @@ export async function saveWhatsApp(f: FormData) {
   done("whatsapp");
 }
 
+export async function saveMaps(f: FormData) {
+  await requireAdmin();
+  const embeds: Record<string, string> = {};
+  for (const c of CAMPUS_IDS) {
+    const src = embedFromPaste(String(f.get(`embed_${c}`) ?? "").slice(0, 4000));
+    if (src === null) fail("maps", "embed");
+    if (src) embeds[c] = src!;
+  }
+  await saveSetting("maps", { on: f.get("on") === "on", campusesPage: f.get("campusesPage") === "on", contactPage: f.get("contactPage") === "on", embeds });
+  done("maps");
+}
+
 /** Removes a setting so the website goes back to its built-in value. */
 export async function resetSetting(f: FormData) {
   await requireAdmin();
   const key = text(f, "key", 30);
-  const allowed = ["notice", "event", "fees", "contact", "whatsapp", ...CAMPUS_IDS.map((c) => `campus_${c}`)];
+  const allowed = ["notice", "event", "fees", "contact", "whatsapp", "maps", ...CAMPUS_IDS.map((c) => `campus_${c}`)];
   if (!allowed.includes(key)) redirect("/admin/settings");
   await saveSetting(key as keyof AllSettings, null);
   done(key.replace("_", "-"));

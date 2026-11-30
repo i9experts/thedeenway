@@ -1,6 +1,8 @@
 import { load, pageMeta, type LocaleParams } from "@/lib/page";
 import { mapsUrl, site } from "@/lib/site";
-import { liveCampuses, liveEmail, liveHours } from "@/lib/settings";
+import { liveCampuses, liveEmail, liveHours, liveMaps } from "@/lib/settings";
+import { mapSrc, mapsText } from "@/lib/mapsShared";
+import { CampusMaps } from "@/components/CampusMap";
 import { PageHero, Section } from "@/components/blocks";
 import ContactForm from "@/components/ContactForm";
 import { contactText } from "@/lib/contactShared";
@@ -14,7 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function Contact(props: LocaleParams) {
   const { t, locale } = await load(props);
   const c = t.contact;
-  const [campuses, email, hours] = await Promise.all([liveCampuses(), liveEmail(), liveHours(t.apply.hours)]);
+  const [campuses, email, hours, maps] = await Promise.all([liveCampuses(), liveEmail(), liveHours(t.apply.hours), liveMaps()]);
 
   return (
     <>
@@ -48,7 +50,13 @@ export default async function Contact(props: LocaleParams) {
           ))}
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
+        {maps.on && maps.contactPage && (
+          <div className="mt-12">
+            <CampusMaps t={mapsText[locale]} items={campuses.map((cp) => ({ id: cp.id, name: t.campusNames[cp.id], src: mapSrc(cp, maps.embeds, locale), link: mapsUrl(cp.mapQuery) }))} />
+          </div>
+        )}
+
+        <div className="mt-12 grid gap-6 md:grid-cols-3">
           <div className="card p-6">
             <h2 className="text-xl font-semibold">{c.emailTitle}</h2>
             <a href={`mailto:${email}`} className="ltr mt-2 block font-semibold text-forest-800 hover:underline">{email}</a>

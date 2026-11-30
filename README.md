@@ -170,3 +170,10 @@ The Contact page has a form (name, mobile, optional email, topic, campus, messag
 - **Admin:** `/admin/settings` → WhatsApp chat button — on/off, which campuses, the greeting and the pre-typed message. The numbers are each campus's WhatsApp number from the campus boxes on the same page.
 - On by default for all three campuses with built-in, translated wording. Stored in the `settings` table under `whatsapp`.
 - Code: `components/WhatsAppButton.tsx`, `lib/whatsappShared.ts`, `liveWhatsApp()` in `lib/settings.ts`.
+
+## Google Maps
+
+- **Public:** an embedded Google map under each campus on the Campuses page, and one map with campus tabs on the Contact page.
+- **Admin:** `/admin/settings` → Google Maps — on/off, which pages, and an optional pasted Google "Embed a map" code per campus, with a live preview. Only genuine `https://www.google.com/maps/embed?pb=…` addresses are accepted.
+- With nothing pasted, each map is a Google Maps search for the campus (its map search or address from Settings). No API key is needed. On by default.
+- Code: `lib/mapsShared.ts`, `components/CampusMap.tsx`, `liveMaps()` in `lib/settings.ts`.

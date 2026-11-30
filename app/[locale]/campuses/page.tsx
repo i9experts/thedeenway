@@ -1,7 +1,9 @@
 import { load, pageMeta, type LocaleParams } from "@/lib/page";
 import { mapsUrl } from "@/lib/site";
 import Link from "next/link";
-import { liveCampuses } from "@/lib/settings";
+import { liveCampuses, liveMaps } from "@/lib/settings";
+import { mapSrc, mapsText } from "@/lib/mapsShared";
+import { MapFrame } from "@/components/CampusMap";
 import { liveVisits } from "@/lib/visits";
 import { googlePlaces } from "@/lib/google";
 import { googleText } from "@/lib/googleShared";
@@ -13,7 +15,7 @@ export const generateMetadata = pageMeta("/campuses", (t) => ({ title: t.nav.cam
 
 export default async function Campuses(props: LocaleParams) {
   const { t, locale } = await load(props);
-  const [campuses, visits, places] = await Promise.all([liveCampuses(), liveVisits(), googlePlaces(locale)]);
+  const [campuses, visits, places, maps] = await Promise.all([liveCampuses(), liveVisits(), googlePlaces(locale), liveMaps()]);
   const ratings = Object.fromEntries(places.map((x) => [x.campus, x]));
   const c = t.campusesPage;
 
@@ -54,6 +56,11 @@ export default async function Campuses(props: LocaleParams) {
                   <a href={`https://wa.me/${cp.whatsapp}`} target="_blank" rel="noopener" className="btn btn-ghost">{t.common.whatsapp}</a>
                 </div>
               </div>
+              {maps.on && maps.campusesPage && (
+                <div className="h-72 border-t border-line sm:h-80 lg:col-span-2">
+                  <MapFrame src={mapSrc(cp, maps.embeds, locale)} title={`${mapsText[locale].map}: ${t.campusNames[cp.id]}`} />
+                </div>
+              )}
             </article>
           ))}
         </div>

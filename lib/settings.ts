@@ -3,6 +3,7 @@ import { dbConfigured, pool } from "./db";
 import { campuses as builtinCampuses, fees as builtinFees, site, type CampusId } from "./site";
 import { todayKarachi } from "./newsShared";
 import { DEFAULT_WHATSAPP, type WhatsAppSetting } from "./whatsappShared";
+import { DEFAULT_MAPS, type MapsSetting } from "./mapsShared";
 import { SPD_UNTIL, telOf, type AllSettings, type FeeRow, type Notice } from "./settingsShared";
 
 // Site settings edited in the admin panel. One row per setting; anything not set uses the value built into the website.
@@ -65,6 +66,10 @@ export async function liveFees(): Promise<{ rows: readonly FeeRow[]; note: strin
 /** The floating WhatsApp button: the saved choices, or on for every campus. */
 export async function liveWhatsApp(): Promise<WhatsAppSetting> {
   return { ...DEFAULT_WHATSAPP, ...((await getSettings()).whatsapp ?? {}) };
+}
+/** Embedded Google Maps: the saved choices, or on for both pages using each campus's map search. */
+export async function liveMaps(): Promise<MapsSetting> {
+  return { ...DEFAULT_MAPS, ...((await getSettings()).maps ?? {}) };
 }
 export async function liveEmail() {
   return (await getSettings()).contact?.email || site.email;

@@ -3,14 +3,15 @@ import { redirect } from "next/navigation";
 import AdminShell from "@/components/admin/Shell";
 import { isAdmin } from "@/lib/auth";
 import { dbConfigured } from "@/lib/db";
-import { getSettings, liveCampuses, liveFees, liveWhatsApp } from "@/lib/settings";
+import { getSettings, liveCampuses, liveFees, liveMaps, liveWhatsApp } from "@/lib/settings";
+import { mapSrc } from "@/lib/mapsShared";
 import { whatsappText } from "@/lib/whatsappShared";
 import { SPD_UNTIL } from "@/lib/settingsShared";
 import { todayKarachi } from "@/lib/newsShared";
 import { site } from "@/lib/site";
 import en from "@/content/en";
 import { checkPlace, googleKeySet, googleSetting } from "@/lib/google";
-import { resetSetting, saveCampus, saveContact, saveEvent, saveFees, saveGoogle, saveNotice, saveWhatsApp } from "./actions";
+import { resetSetting, saveCampus, saveContact, saveEvent, saveFees, saveGoogle, saveMaps, saveNotice, saveWhatsApp } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,7 @@ const errors: Record<string, string> = {
   title: "Please enter a title for the banner.",
   place: "That does not look like a Google Place ID. It is a long code with no spaces, usually starting with ChIJ.",
   noplace: "Enter at least one campus's Place ID before switching Google reviews on.",
+  embed: "That is not a Google Maps embed code. In Google Maps choose Share, then Embed a map, then Copy HTML, and paste all of it.",
   nocampus: "Tick at least one campus before switching the WhatsApp button on.",
   amount: "Please enter every fee as a whole number of rupees, with no commas.",
   email: "Please enter a valid email address.",
@@ -49,7 +51,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
   if (!(await isAdmin("settings"))) redirect("/admin?e=session");
   if (!dbConfigured()) redirect("/admin");
   const q = await searchParams;
-  const [s, campuses, fees, google, wa] = await Promise.all([getSettings(), liveCampuses(), liveFees(), googleSetting(), liveWhatsApp()]);
+  const [s, campuses, fees, google, wa, maps] = await Promise.all([getSettings(), liveCampuses(), liveFees(), googleSetting(), liveWhatsApp(), liveMaps()]);
   const googleKey = googleKeySet();
   // Asks Google about each saved Place ID, so staff can see at once whether it is the right listing.
   const checks: Record<string, { ok: boolean; detail: string }> = Object.fromEntries(googleKey ? await Promise.all(Object.entries(google.places).map(async ([c, id]) => [c, await checkPlace(id)] as const)) : []);
@@ -63,7 +65,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
       {q.error && q.at === at && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-800">{errors[q.error] ?? "Something went wrong. Please try again."} Nothing was changed.</p>}
     </>
   );
-  const nav = [["notice", "Urgent notice"], ["slides", "Hero slides"], ["event", "Event banner"], ["whatsapp", "WhatsApp button"], ["google", "Google reviews"], ["fees", "Fees"], ["contact", "Email & office hours"], ...campuses.map((c) => [`campus-${c.id}`, en.campusNames[c.id]])];
+  const nav = [["notice", "Urgent notice"], ["slides", "Hero slides"], ["event", "Event banner"], ["whatsapp", "WhatsApp button"], ["maps", "Google Maps"], ["google", "Google reviews"], ["fees", "Fees"], ["contact", "Email & office hours"], ...campuses.map((c) => [`campus-${c.id}`, en.campusNames[c.id]])];
 
   return (
     <AdminShell signedIn tab="settings">
@@ -181,6 +183,33 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
           <button className={`${save} mt-5`}>Save WhatsApp button</button>
         </form>
         {s.whatsapp && <Reset k="whatsapp" />}
+      </section>
+
+      {/* Google Maps */}
+      <section id="maps" className="card mt-6 scroll-mt-24 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-semibold">Google Maps</h2><span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${maps.on && (maps.campusesPage || maps.contactPage) ? "bg-lime-100 text-forest-800" : "bg-line text-muted"}`}>{maps.on && (maps.campusesPage || maps.contactPage) ? "Showing on the website" : "Off"}</span></div>
+        <p className="mb-4 mt-1 max-w-3xl text-muted">A live Google map for each campus. With nothing pasted below, each map searches Google for the campus (its &ldquo;Google Maps search&rdquo; or address from the campus boxes further down). To put the pin exactly on your listing, paste Google&apos;s own embed code for that campus.</p>
+        <Note at="maps" />
+        <form action={saveMaps}>
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <label className="flex items-center gap-2.5"><input type="checkbox" name="on" defaultChecked={maps.on} className="h-4 w-4 accent-[#156a3d]" /><span className="font-semibold text-forest-900">Show maps on the website</span></label>
+            <label className="flex items-center gap-2.5"><input type="checkbox" name="campusesPage" defaultChecked={maps.campusesPage} className="h-4 w-4 accent-[#156a3d]" /><span>On the Campuses page (one under each campus)</span></label>
+            <label className="flex items-center gap-2.5"><input type="checkbox" name="contactPage" defaultChecked={maps.contactPage} className="h-4 w-4 accent-[#156a3d]" /><span>On the Contact page (one map with campus tabs)</span></label>
+          </div>
+          <div className="mt-5 grid gap-5 lg:grid-cols-3">
+            {campuses.map((c) => (
+              <div key={c.id}>
+                <label htmlFor={`m-${c.id}`} className={label}>{en.campusNames[c.id]} embed code {opt}</label>
+                <textarea id={`m-${c.id}`} name={`embed_${c.id}`} rows={3} defaultValue={maps.embeds[c.id] ?? ""} placeholder={'<iframe src="https://www.google.com/maps/embed?pb=…'} autoComplete="off" className={`${input} font-mono text-xs`} />
+                <div className="mt-2 h-40 overflow-hidden rounded-xl border border-line"><iframe src={mapSrc(c, maps.embeds, "en")} title={`Preview: ${en.campusNames[c.id]}`} loading="lazy" className="block h-full w-full border-0" /></div>
+                <p className="mt-1 text-sm text-muted">{maps.embeds[c.id] ? "Using your pasted map." : "Using a Google search for this campus."} This is what visitors see.</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-sm text-muted">To get the code: open the campus in Google Maps, choose <b>Share</b>, then <b>Embed a map</b>, then <b>Copy HTML</b>, and paste it here.</p>
+          <button className={`${save} mt-5`}>Save Google Maps</button>
+        </form>
+        {s.maps && <Reset k="maps" />}
       </section>
 
       {/* Google reviews */}
