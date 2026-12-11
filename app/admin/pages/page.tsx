@@ -40,7 +40,7 @@ export default async function AdminPages({ searchParams }: { searchParams: Promi
   const [pages, s] = await Promise.all([livePages(), getSettings()]);
 
   return (
-    <AdminShell tab="pages">
+    <AdminShell signedIn tab="pages">
       <h1 className="text-3xl font-semibold">Pages</h1>
       <p className="mt-2 max-w-3xl text-muted">
         Six pages that help families find the school on Google: one for each campus, and one each for the Dream Tahfiz Program, fees and AKU-EB. Each already has built-in text in English, Urdu and Arabic. Here you can hide a page, write your own opening paragraph, or add up to {MAX_SECTIONS} sections of your own, such as class timings or age requirements.

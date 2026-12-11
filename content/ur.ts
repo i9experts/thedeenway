@@ -382,6 +382,7 @@ const ur: Dict = {
         { label: "ضروری باتیں", desc: "حاضری، چھٹی، صحت", href: "/parents#essentials" },
         { label: "ڈاؤن لوڈز", desc: "ہینڈ بک، خاکے اور فارم", href: "/downloads" },
         { label: "سوالات و جوابات", desc: "عام سوالات کے جوابات", href: "/faq" },
+        { label: "والدین کے لیے رہنمائی", desc: "خاندانوں کے لیے مشورے", href: "/guides" },
         { label: "والدین کی ہینڈ بک", desc: "پالیسیاں اور طریقہ کار", href: "/parents#downloads" },
         { label: "کیمپس سے رابطہ", desc: "فون، واٹس ایپ، نقشہ", href: "/contact" },
       ],

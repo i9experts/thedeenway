@@ -194,3 +194,11 @@ The Contact page has a form (name, mobile, optional email, topic, campus, messag
 Six pages built for families searching on Google: `/campuses/fatima`, `/campuses/ansari`, `/campuses/faisalabad`, `/tahfiz`, `/fees` and `/academics/aku-eb`. Their built-in text, in English, Urdu and Arabic, is in `lib/landingShared.ts` and comes from the Parents' Handbook and the rest of the site.
 
 Staff manage them under **Admin → Pages**: hide a page, replace its opening paragraph, or add up to four sections of their own (for example timings or entry requirements). A hidden page sends visitors to the section it grew out of, and leaves the sitemap. Fee amounts and campus addresses still come from **Admin → Settings**.
+
+## Parent guides
+
+Articles for families at `/guides` and `/guides/<web-address>`. Each guide has a publishing date and appears on the website, and in the sitemap, on that day (Karachi time), so several can be written at once and come out a fortnight apart.
+
+Staff manage them under **Admin → Guides**: add, edit, reschedule, hide or delete. The form suggests the next free fortnight as the date. In the text, a blank line starts a new paragraph, `## ` starts a heading and `- ` starts a bullet point.
+
+The first six guides are in `content/guides.ts`. They are copied into the database once, the first time the guides table is used; after that the database is the only copy that matters, and a guide staff delete stays deleted.
