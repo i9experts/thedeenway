@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { load } from "@/lib/page";
+import { alternatesFor, load, shareCard } from "@/lib/page";
+import { isLocale } from "@/lib/i18n";
 import { openJob } from "@/lib/careers";
 import { careersText } from "@/lib/careersShared";
 import { formatDay } from "@/lib/newsShared";
@@ -13,8 +14,11 @@ export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string; id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const job = await openJob(Number((await params).id));
-  return job ? { title: `${job.title} · Careers`, description: job.summary || undefined } : {};
+  const { locale, id } = await params;
+  const job = await openJob(Number(id));
+  if (!job || !isLocale(locale)) return {};
+  const title = `${job.title} · Careers`;
+  return { title, description: job.summary || undefined, alternates: alternatesFor(locale, `/careers/${job.id}`), ...shareCard(locale, title, job.summary || undefined) };
 }
 
 const lines = (s: string) => s.split(/\r?\n/).map((x) => x.replace(/^[-•*]\s*/, "").trim()).filter(Boolean);

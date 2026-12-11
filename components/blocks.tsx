@@ -17,7 +17,7 @@ export function Photo({ name, alt, className = "", priority = false, sizes = "(m
   );
 }
 
-export function PageHero({ eyebrow, title, lead, image, children }: { eyebrow: string; title: string; lead: string; image?: string; children?: ReactNode }) {
+export function PageHero({ eyebrow, title, lead, image, imageAlt, children }: { eyebrow: string; title: string; lead: string; image?: string; imageAlt?: string; children?: ReactNode }) {
   return (
     <section className="pattern relative overflow-hidden border-b border-line bg-sand">
       <div className={`wrap grid items-center gap-10 py-14 sm:py-20 ${image ? "lg:grid-cols-[1.1fr_1fr]" : ""}`}>
@@ -29,7 +29,7 @@ export function PageHero({ eyebrow, title, lead, image, children }: { eyebrow: s
         </div>
         {image && (
           <div className="reveal aspect-[4/3] overflow-hidden rounded-[1.75rem] shadow-lift">
-            <Photo name={image} alt="" priority />
+            <Photo name={image} alt={imageAlt ?? `${title} — The Deenway School`} priority />
           </div>
         )}
       </div>

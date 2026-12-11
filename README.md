@@ -184,3 +184,7 @@ The Contact page has a form (name, mobile, optional email, topic, campus, messag
 - **Public:** the Google tag loads on public pages only, never in the admin panel. Off until an ID is saved and switched on.
 - **Events sent:** `generate_lead` with `form` = `admission`, `campus_visit`, `contact`, `alumni` or `job_application` when a form is sent successfully, and `whatsapp_click` with the campus. No names or contact details are sent.
 - Code: `components/Analytics.tsx`, `lib/analyticsShared.ts` (`track()`), `liveAnalytics()` in `lib/settings.ts`.
+
+## Search titles and descriptions
+
+`lib/seo.ts` holds the search title and description for each public page in English, Urdu and Arabic. Edit a line there to change what Google shows. A page that is not listed keeps the title it sets itself. `lib/page.ts` adds the canonical address, language alternates (with `x-default` pointing to English) and the share card to every page, and `app/sitemap.ts` lists published news posts and open jobs along with the fixed pages.

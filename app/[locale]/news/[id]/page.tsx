@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { load } from "@/lib/page";
+import { alternatesFor, load, shareCard } from "@/lib/page";
+import { isLocale } from "@/lib/i18n";
 import { publicPost } from "@/lib/news";
 import { formatDay, newsText } from "@/lib/newsShared";
 import { Arrow, Section } from "@/components/blocks";
@@ -10,8 +11,10 @@ export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string; id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = await publicPost(Number((await params).id));
-  return post ? { title: post.title, description: post.summary || undefined, openGraph: { title: post.title, images: post.image ? [post.image] : undefined } } : {};
+  const { locale, id } = await params;
+  const post = await publicPost(Number(id));
+  if (!post || !isLocale(locale)) return {};
+  return { title: post.title, description: post.summary || undefined, alternates: alternatesFor(locale, `/news/${post.id}`), ...shareCard(locale, post.title, post.summary || undefined, post.image || undefined) };
 }
 
 export default async function PostPage(props: Props) {

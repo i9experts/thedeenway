@@ -12,6 +12,8 @@ import Footer from "@/components/Footer";
 import { getDict } from "@/content";
 import { isLocale, localeInfo, locales } from "@/lib/i18n";
 import { site } from "@/lib/site";
+import { alternatesFor, shareCard } from "@/lib/page";
+import { seo } from "@/lib/seo";
 import { liveAnalytics, liveCampuses, liveEmail, liveNotice, liveWhatsApp } from "@/lib/settings";
 import { analyticsText, validMeasurementId } from "@/lib/analyticsShared";
 import Analytics from "@/components/Analytics";
@@ -36,22 +38,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = getDict(locale);
+  const home = seo[""][locale];
   return {
     metadataBase: new URL(site.url),
-    title: { default: t.meta.title, template: `%s · ${t.meta.siteName}` },
-    description: t.meta.description,
-    alternates: {
-      canonical: `/${locale}`,
-      languages: Object.fromEntries(locales.map((l) => [l, `/${l}`])),
-    },
-    openGraph: {
-      type: "website",
-      siteName: t.meta.siteName,
-      title: t.meta.title,
-      description: t.meta.description,
-      images: [{ url: "/images/assembly-1600.webp", width: 1156, height: 867 }],
-      locale,
-    },
+    title: { default: home.title, template: `%s · ${t.meta.siteName}` },
+    description: home.description,
+    alternates: alternatesFor(locale, ""),
+    ...shareCard(locale, home.title, home.description),
     icons: { icon: "/favicon.png", apple: "/apple-touch-icon.png" },
     manifest: "/manifest.webmanifest",
   };
@@ -65,15 +58,30 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const [campuses, email, notice, wa, ga] = await Promise.all([liveCampuses(), liveEmail(), liveNotice(), liveWhatsApp(), liveAnalytics()]);
   const waText = whatsappText[locale];
 
+  const cityName = { karachi: "Karachi", faisalabad: "Faisalabad" } as const;
+  const region = { karachi: "Sindh", faisalabad: "Punjab" } as const;
   const schema = {
     "@context": "https://schema.org",
     "@type": "School",
+    "@id": `${site.url}/#school`,
     name: "The Deenway School",
     url: site.url,
     logo: `${site.url}/brand/logo.png`,
+    image: `${site.url}/images/assembly-1600.webp`,
     email,
+    telephone: campuses[0]?.phones[0]?.tel,
     slogan: "Enlightening the roots of knowledge",
+    areaServed: ["Karachi", "Faisalabad"],
     sameAs: site.facebook.map((f) => f.href),
+    // One entry per campus, so each has its own address and phone number for local search.
+    department: campuses.map((c) => ({
+      "@type": "School",
+      "@id": `${site.url}/#campus-${c.id}`,
+      name: `The Deenway School, ${getDict("en").campusNames[c.id]}`,
+      url: `${site.url}/en/campuses`,
+      telephone: c.phones[0]?.tel,
+      address: { "@type": "PostalAddress", streetAddress: c.address, addressLocality: cityName[c.city], addressRegion: region[c.city], addressCountry: "PK" },
+    })),
   };
 
   return (
@@ -90,7 +98,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <Footer locale={locale} t={t} campuses={campuses} email={email} />
         {wa.on && <WhatsAppButton t={waText} greeting={wa.greeting || waText.greeting} message={wa.message || waText.message} items={campuses.filter((c) => wa.campuses.includes(c.id) && /^\d{10,15}$/.test(c.whatsapp)).map((c) => ({ id: c.id, name: t.campusNames[c.id], number: c.whatsapp }))} />}
         {ga.on && validMeasurementId(ga.id) && <Analytics id={ga.id} consent={ga.consent} t={analyticsText[locale]} />}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       </body>
     </html>
   );
