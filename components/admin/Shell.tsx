@@ -4,7 +4,7 @@ import { currentStaff } from "@/lib/auth";
 import { inboxCounts, type Inbox } from "@/lib/inbox";
 import type { Area } from "@/lib/staffShared";
 
-export type AdminTab = "home" | "reels" | "admissions" | "people" | "testimonials" | "news" | "gallery" | "downloads" | "calendar" | "careers" | "messages" | "faqs" | "alumni" | "achievements" | "life" | "facilities" | "settings" | "visits" | "staff" | "account";
+export type AdminTab = "home" | "reels" | "admissions" | "people" | "testimonials" | "news" | "gallery" | "downloads" | "calendar" | "careers" | "messages" | "faqs" | "alumni" | "achievements" | "life" | "facilities" | "pages" | "settings" | "visits" | "staff" | "account";
 
 const TABS: { tab: AdminTab; href: string; label: string; area?: Area; count?: keyof Inbox }[] = [
   { tab: "home", href: "/admin/home", label: "Home" },
@@ -24,6 +24,7 @@ const TABS: { tab: AdminTab; href: string; label: string; area?: Area; count?: k
   { tab: "people", href: "/admin/people", label: "People", area: "content" },
   { tab: "testimonials", href: "/admin/testimonials", label: "Testimonials", area: "content" },
   { tab: "reels", href: "/admin", label: "Reels", area: "content" },
+  { tab: "pages", href: "/admin/pages", label: "Pages", area: "content" },
   { tab: "settings", href: "/admin/settings", label: "Settings", area: "settings" },
   { tab: "staff", href: "/admin/staff", label: "Staff", area: "staff" },
 ];

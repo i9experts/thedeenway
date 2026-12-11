@@ -188,3 +188,9 @@ The Contact page has a form (name, mobile, optional email, topic, campus, messag
 ## Search titles and descriptions
 
 `lib/seo.ts` holds the search title and description for each public page in English, Urdu and Arabic. Edit a line there to change what Google shows. A page that is not listed keeps the title it sets itself. `lib/page.ts` adds the canonical address, language alternates (with `x-default` pointing to English) and the share card to every page, and `app/sitemap.ts` lists published news posts and open jobs along with the fixed pages.
+
+## Campus, Tahfiz, fees and AKU-EB pages
+
+Six pages built for families searching on Google: `/campuses/fatima`, `/campuses/ansari`, `/campuses/faisalabad`, `/tahfiz`, `/fees` and `/academics/aku-eb`. Their built-in text, in English, Urdu and Arabic, is in `lib/landingShared.ts` and comes from the Parents' Handbook and the rest of the site.
+
+Staff manage them under **Admin → Pages**: hide a page, replace its opening paragraph, or add up to four sections of their own (for example timings or entry requirements). A hidden page sends visitors to the section it grew out of, and leaves the sitemap. Fee amounts and campus addresses still come from **Admin → Settings**.

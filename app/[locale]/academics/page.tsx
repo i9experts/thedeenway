@@ -1,3 +1,4 @@
+import { landingText } from "@/lib/landingShared";
 import Link from "next/link";
 import { load, pageMeta, type LocaleParams } from "@/lib/page";
 import { Check, PageHero, Photo, Section, SectionHead, Star } from "@/components/blocks";
@@ -5,7 +6,7 @@ import { Check, PageHero, Photo, Section, SectionHead, Star } from "@/components
 export const generateMetadata = pageMeta("/academics", (t) => ({ title: t.nav.academics, description: t.academics.lead }));
 
 export default async function Academics(props: LocaleParams) {
-  const { t, p } = await load(props);
+  const { t, p, locale } = await load(props);
   const a = t.academics;
 
   return (
@@ -45,6 +46,7 @@ export default async function Academics(props: LocaleParams) {
                     <li key={sub} className="flex gap-2.5"><Check /><span>{sub}</span></li>
                   ))}
                 </ul>
+                {s.stage === "secondary" && <p className="mt-6"><Link href={p("/academics/aku-eb")} className="font-semibold text-forest-800 underline underline-offset-4 hover:text-forest-950">{landingText[locale].seeAkueb}</Link></p>}
               </div>
             </article>
           ))}
@@ -73,7 +75,10 @@ export default async function Academics(props: LocaleParams) {
             <Star className="h-8 w-8 text-gold-300" />
             <h2 className="mt-4 text-3xl font-semibold text-white sm:text-5xl">{a.tahfizTitle}</h2>
             <p className="mt-5 text-lg text-white/80">{a.tahfizText}</p>
-            <Link href={p("/admissions/apply")} className="btn btn-gold mt-8">{t.common.applyNow}</Link>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href={p("/tahfiz")} className="btn btn-gold">{t.common.learnMore}</Link>
+              <Link href={p("/admissions/apply")} className="btn border-[1.5px] border-white/70 text-white hover:bg-white/10">{t.common.applyNow}</Link>
+            </div>
           </div>
           <div className="aspect-[4/3] overflow-hidden rounded-[1.75rem]">
             <Photo name="tahfiz" alt="" />

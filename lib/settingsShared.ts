@@ -5,6 +5,7 @@ import type { GoogleSetting } from "./googleShared";
 import type { WhatsAppSetting } from "./whatsappShared";
 import type { MapsSetting } from "./mapsShared";
 import type { AnalyticsSetting } from "./analyticsShared";
+import type { PageKey, PageSetting } from "./landingShared";
 
 export type Notice = { on: boolean; text: string; link: string; tone: "info" | "urgent"; until: string };
 export type EventSetting = { mode: "builtin" | "custom" | "off"; eyebrow: string; title: string; text: string; cta: string; href: string; until: string };
@@ -12,7 +13,7 @@ export type FeeRow = { stage: StageId; admission: number; monthly: number };
 export type FeeSetting = { note: string; rows: FeeRow[] };
 export type CampusSetting = { address: string; phones: string[]; whatsapp: string; mapQuery: string };
 export type ContactSetting = { email: string; hours: string[] };
-export type AllSettings = { notice?: Notice; event?: EventSetting; fees?: FeeSetting; contact?: ContactSetting; visits?: VisitSetting; master_off?: { hash: string }; master_epoch?: { n: number }; google?: GoogleSetting; whatsapp?: WhatsAppSetting; maps?: MapsSetting; analytics?: AnalyticsSetting } & { [K in `campus_${CampusId}`]?: CampusSetting };
+export type AllSettings = { notice?: Notice; event?: EventSetting; fees?: FeeSetting; contact?: ContactSetting; visits?: VisitSetting; master_off?: { hash: string }; master_epoch?: { n: number }; google?: GoogleSetting; whatsapp?: WhatsAppSetting; maps?: MapsSetting; analytics?: AnalyticsSetting } & { [K in `campus_${CampusId}`]?: CampusSetting } & { [K in `page_${PageKey}`]?: PageSetting };
 
 /** A hero slide ready to draw: `src` is the full image address. */
 export type HeroSlide = { src: string; eyebrow: string; title: string; text: string; cta: string; href: string };

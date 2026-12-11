@@ -7,8 +7,9 @@ import DocList from "@/components/DocList";
 import { publicFaqs } from "@/lib/faqs";
 import { faqText } from "@/lib/faqShared";
 import { FaqItems } from "@/components/Faq";
-import { money } from "@/lib/format";
-import { Arrow, Check, DownloadIcon, PageHero, Section, SectionHead } from "@/components/blocks";
+import { FeeTable } from "@/components/landing";
+import { landingText } from "@/lib/landingShared";
+import { Arrow, DownloadIcon, PageHero, Section, SectionHead } from "@/components/blocks";
 
 export const generateMetadata = pageMeta("/admissions", (t) => ({ title: t.nav.admissions, description: t.admissions.lead }));
 
@@ -54,31 +55,8 @@ export default async function Admissions(props: LocaleParams) {
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
           <div>
             <SectionHead title={a.feesTitle} lead={feeNote || a.feesYear} />
-            <div className="card mt-8 overflow-x-auto">
-              <table className="w-full min-w-[30rem] text-start">
-                <thead>
-                  <tr className="bg-forest-800 text-white">
-                    <th scope="col" className="px-5 py-3.5 text-start font-semibold">&nbsp;</th>
-                    <th scope="col" className="px-5 py-3.5 text-start font-semibold">{a.feeAdmission}</th>
-                    <th scope="col" className="px-5 py-3.5 text-start font-semibold">{a.feeMonthly}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {fees.map((f) => (
-                    <tr key={f.stage} className="border-t border-line even:bg-cream">
-                      <th scope="row" className="px-5 py-4 text-start font-semibold text-forest-900">{t.stageNames[f.stage]}</th>
-                      <td className="px-5 py-4">{t.common.pkr} <span className="ltr">{money(f.admission, locale)}</span></td>
-                      <td className="px-5 py-4">{t.common.pkr} <span className="ltr">{money(f.monthly, locale)}</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <ul className="mt-8 space-y-3">
-              {a.feePolicies.map((x) => (
-                <li key={x} className="flex gap-3"><Check /><span>{x}</span></li>
-              ))}
-            </ul>
+            <FeeTable t={t} locale={locale} fees={fees} />
+            <p className="mt-6"><Link href={p("/fees")} className="font-semibold text-forest-800 underline underline-offset-4 hover:text-forest-950">{landingText[locale].seeFees}</Link></p>
           </div>
           <div className="space-y-6">
             <div className="card p-6">

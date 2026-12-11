@@ -116,4 +116,34 @@ export const seo: Record<string, Record<Locale, Entry>> = {
     ur: { title: "رابطہ کریں | دی دین وے اسکول، کراچی اور فیصل آباد", description: "دی دین وے اسکول کے کراچی اور فیصل آباد کیمپسز کے فون، واٹس ایپ، ای میل اور پتے۔ ہمیں پیغام بھیجیں۔" },
     ar: { title: "اتصل بنا | مدرسة دين واي، كراتشي وفيصل آباد", description: "أرقام الهاتف وواتساب والبريد الإلكتروني وعناوين فروع مدرسة دين واي في كراتشي وفيصل آباد. أرسل لنا رسالة." },
   },
+  "/tahfiz": {
+    en: { title: `Dream Tahfiz Program | Hifz with Schooling in Karachi`, description: "Memorise the Qur'an with qualified teachers while continuing school. The Dream Tahfiz Program at The Deenway School, Karachi and Faisalabad." },
+    ur: { title: "ڈریم تحفیظ پروگرام | کراچی میں اسکول کے ساتھ حفظ", description: "اسکول کی تعلیم جاری رکھتے ہوئے مستند اساتذہ سے قرآن حفظ کریں۔ دی دین وے اسکول، کراچی اور فیصل آباد کا ڈریم تحفیظ پروگرام۔" },
+    ar: { title: "برنامج دريم للتحفيظ | الحفظ مع الدراسة في كراتشي", description: "احفظ القرآن مع معلمين مؤهلين دون الانقطاع عن الدراسة. برنامج دريم للتحفيظ في مدرسة دين واي، كراتشي وفيصل آباد." },
+  },
+  "/fees": {
+    en: { title: `Fee Structure | ${S}, Karachi & Faisalabad`, description: "Admission and monthly tuition fees for each stage of The Deenway School, with fee policies and optional annual activities." },
+    ur: { title: "فیس کا ڈھانچہ | دی دین وے اسکول، کراچی اور فیصل آباد", description: "دی دین وے اسکول کے ہر مرحلے کی داخلہ اور ماہانہ فیس، فیس کی پالیسیاں اور اختیاری سالانہ سرگرمیاں۔" },
+    ar: { title: "هيكل الرسوم | مدرسة دين واي، كراتشي وفيصل آباد", description: "رسوم القبول والرسوم الشهرية لكل مرحلة في مدرسة دين واي، مع سياسات الرسوم والأنشطة السنوية الاختيارية." },
+  },
+  "/academics/aku-eb": {
+    en: { title: `AKU-EB School in Karachi | SSC at ${S}`, description: "Why The Deenway School follows the Aga Khan University Examination Board (AKU-EB) for the SSC: concept-based learning, fair e-marking and IBCC recognition." },
+    ur: { title: "کراچی میں اے کے یو-ای بی اسکول | دی دین وے اسکول میں ایس ایس سی", description: "دی دین وے اسکول ایس ایس سی کے لیے آغا خان یونیورسٹی ایگزامینیشن بورڈ کیوں اپناتا ہے: تصورات پر مبنی تعلیم، منصفانہ ای-مارکنگ اور آئی بی سی سی کی منظوری۔" },
+    ar: { title: "مدرسة AKU-EB في كراتشي | الشهادة الثانوية في دين واي", description: "لماذا تتبع مدرسة دين واي مجلس امتحانات جامعة الآغا خان (AKU-EB) للشهادة الثانوية: تعلم قائم على المفاهيم وتصحيح إلكتروني عادل واعتراف IBCC." },
+  },
+  "/campuses/fatima": {
+    en: { title: `Fatima Campus, F.B. Area Block 5, Karachi | ${S}`, description: "The Deenway School's Fatima Campus on Shahrah-e-Jahangir, Block 5, F.B. Area, Karachi: address, phone, map and campus visits." },
+    ur: { title: "فاطمہ کیمپس، ایف بی ایریا بلاک 5، کراچی | دی دین وے اسکول", description: "دی دین وے اسکول کا فاطمہ کیمپس، شاہراہِ جہانگیر، بلاک 5، ایف بی ایریا، کراچی: پتا، فون، نقشہ اور کیمپس کا دورہ۔" },
+    ar: { title: "فرع فاطمة، إف بي إيريا بلوك 5، كراتشي | مدرسة دين واي", description: "فرع فاطمة لمدرسة دين واي في شارع جهانكير، بلوك 5، إف بي إيريا، كراتشي: العنوان والهاتف والخريطة وزيارات الفرع." },
+  },
+  "/campuses/ansari": {
+    en: { title: `A.A. Ansari Campus, F.B. Area Block 11, Karachi | Deenway`, description: "The Deenway School's A.A. Ansari Campus on Ziauddin Road, Block 11, F.B. Area, Karachi: address, phone, map and campus visits." },
+    ur: { title: "اے اے انصاری کیمپس، ایف بی ایریا بلاک 11، کراچی | دین وے", description: "دی دین وے اسکول کا اے اے انصاری کیمپس، ضیاء الدین روڈ، بلاک 11، ایف بی ایریا، کراچی: پتا، فون، نقشہ اور کیمپس کا دورہ۔" },
+    ar: { title: "فرع أ. أ. أنصاري، إف بي إيريا بلوك 11، كراتشي | دين واي", description: "فرع أ. أ. أنصاري لمدرسة دين واي في شارع ضياء الدين، بلوك 11، إف بي إيريا، كراتشي: العنوان والهاتف والخريطة وزيارات الفرع." },
+  },
+  "/campuses/faisalabad": {
+    en: { title: `Faisalabad Campus, Madina Town | Islamic School | Deenway`, description: "The Deenway School's Faisalabad Campus on Susan Road, Madina Town: an Islamic school in Faisalabad. Address, phone, map and campus visits." },
+    ur: { title: "فیصل آباد کیمپس، مدینہ ٹاؤن | اسلامی اسکول | دین وے", description: "دی دین وے اسکول کا فیصل آباد کیمپس، سوساں روڈ، مدینہ ٹاؤن: فیصل آباد میں اسلامی اسکول۔ پتا، فون، نقشہ اور کیمپس کا دورہ۔" },
+    ar: { title: "فرع فيصل آباد، مدينة تاون | مدرسة إسلامية | دين واي", description: "فرع فيصل آباد لمدرسة دين واي في شارع سوسان، مدينة تاون: مدرسة إسلامية في فيصل آباد. العنوان والهاتف والخريطة وزيارات الفرع." },
+  },
 };

@@ -1,3 +1,4 @@
+import { landingText } from "@/lib/landingShared";
 import { load, pageMeta, type LocaleParams } from "@/lib/page";
 import { mapsUrl } from "@/lib/site";
 import Link from "next/link";
@@ -31,7 +32,7 @@ export default async function Campuses(props: LocaleParams) {
               </div>
               <div className="p-7 sm:p-10">
                 <p className="text-sm font-semibold text-gold-600">{t.common[cp.city]}</p>
-                <h2 className="mt-1 text-3xl font-semibold sm:text-4xl">{t.campusNames[cp.id]}</h2>
+                <h2 className="mt-1 text-3xl font-semibold sm:text-4xl"><Link href={`/${locale}/campuses/${cp.id}`} className="hover:text-forest-700">{t.campusNames[cp.id]}</Link></h2>
                 <p className="ltr mt-4 text-lg text-muted">{cp.address}</p>
                 {ratings[cp.id] && (
                   <a href={ratings[cp.id].mapsUrl} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-sm font-semibold text-forest-900 hover:bg-cream">
@@ -52,6 +53,7 @@ export default async function Campuses(props: LocaleParams) {
                 </ul>
                 <div className="mt-8 flex flex-wrap gap-3">
                   {visits.open && visits.campuses.includes(cp.id) && <Link href={`/${locale}/visit?campus=${cp.id}`} className="btn btn-primary">{visitText[locale].cta}</Link>}
+                  <Link href={`/${locale}/campuses/${cp.id}`} className="btn btn-ghost">{landingText[locale].details}</Link>
                   <a href={mapsUrl(cp.mapQuery)} target="_blank" rel="noopener" className="btn btn-ghost">{t.common.directions}</a>
                   <a href={`https://wa.me/${cp.whatsapp}`} target="_blank" rel="noopener" className="btn btn-ghost">{t.common.whatsapp}</a>
                 </div>

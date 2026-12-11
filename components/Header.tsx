@@ -49,7 +49,7 @@ export default function Header({ locale, t, campuses, email }: { locale: Locale;
       key: "campuses",
       label: t.nav.campuses,
       intro: t.menu.campuses.intro,
-      links: campuses.map((c) => ({ label: t.campusNames[c.id], desc: t.common[c.city], href: `/campuses#${c.id}` })),
+      links: campuses.map((c) => ({ label: t.campusNames[c.id], desc: t.common[c.city], href: `/campuses/${c.id}` })),
       base: "/campuses",
     },
     { key: "parents", label: t.nav.parents, intro: t.menu.parents.intro, links: t.menu.parents.links, base: "/parents" },
