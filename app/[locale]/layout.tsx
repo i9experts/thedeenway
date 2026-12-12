@@ -21,11 +21,14 @@ import { whatsappText } from "@/lib/whatsappShared";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { linkFor } from "@/lib/settingsShared";
 
-// Rendered per request, so changes made in the admin panel (notice bar, phone numbers, slides) show straight away.
-export const dynamic = "force-dynamic";
+// Public pages are kept ready-made and served from the cache. Saving anything in the admin panel clears the
+// cache at once; otherwise each page is rebuilt at most every five minutes, which is how dated content
+// (a notice that ends, a guide whose day arrives) changes by itself.
+export const revalidate = 300;
 
+// No page is built during deployment, when the database may not be reachable. Each is built on its first visit.
 export function generateStaticParams() {
-  return locales.map((locale) => ({ locale }));
+  return [];
 }
 
 export const viewport: Viewport = {

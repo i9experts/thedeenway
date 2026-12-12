@@ -10,8 +10,12 @@ import { uploadsConfigured } from "@/lib/uploads";
 import JobApplyForm from "@/components/JobApplyForm";
 import { Check, Section } from "@/components/blocks";
 
-export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string; id: string }> };
+
+// Cached after its first visit, like every other public page.
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, id } = await params;

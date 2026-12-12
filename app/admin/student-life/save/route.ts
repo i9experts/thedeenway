@@ -60,6 +60,6 @@ export async function POST(req: NextRequest) {
   } else {
     await createLife({ ...data, photo: photo ?? "" });
   }
-  revalidatePath("/admin/student-life");
+  revalidatePath("/", "layout");
   return back(existing ? "saved=1" : "added=1");
 }

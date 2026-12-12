@@ -9,7 +9,6 @@ import { AskBand, ExtraSections, FaqBlock, Related } from "@/components/landing"
 import { Arrow, PageHero, Section, SectionHead, Star } from "@/components/blocks";
 
 export const generateMetadata = pageMeta("/tahfiz", (t) => ({ title: t.academics.tahfizTitle, description: t.academics.tahfizText }));
-export const dynamic = "force-dynamic";
 
 export default async function Tahfiz(props: LocaleParams) {
   const { locale, t, p } = await load(props);

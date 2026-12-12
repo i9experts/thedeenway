@@ -6,7 +6,6 @@ import { publicPeople } from "@/lib/peoplePublic";
 import PersonCard from "@/components/PersonCard";
 import { Arrow, PageHero, Section } from "@/components/blocks";
 
-export const dynamic = "force-dynamic";
 export const generateMetadata = pageMeta("/about/leadership", () => ({ title: "Leadership team", description: "The leadership team of The Deenway School." }));
 
 export default async function Leadership(props: LocaleParams) {

@@ -60,6 +60,6 @@ export async function POST(req: NextRequest) {
   } else {
     await createAchievement({ ...data, photo: photo ?? "" });
   }
-  revalidatePath("/admin/achievements");
+  revalidatePath("/", "layout");
   return back(existing ? "saved=1" : "added=1");
 }

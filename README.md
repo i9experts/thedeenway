@@ -202,3 +202,12 @@ Articles for families at `/guides` and `/guides/<web-address>`. Each guide has a
 Staff manage them under **Admin → Guides**: add, edit, reschedule, hide or delete. The form suggests the next free fortnight as the date. In the text, a blank line starts a new paragraph, `## ` starts a heading and `- ` starts a bullet point.
 
 The first six guides are in `content/guides.ts`. They are copied into the database once, the first time the guides table is used; after that the database is the only copy that matters, and a guide staff delete stays deleted.
+
+## Page caching
+
+Public pages are built once and then served from the cache, instead of being rebuilt from the database for every visitor.
+
+- **Saving anything in the admin panel clears the cache at once**, so changes still show straight away. Every admin action ends with `revalidatePath("/", "layout")`; a new action must do the same or its change can take up to five minutes to appear.
+- **Otherwise a page is rebuilt at most every five minutes** (`revalidate = 300` in `app/[locale]/layout.tsx`). This is how dated content changes by itself: a notice that ends, an event that passes, a guide whose day arrives.
+- **Nothing is built during deployment**, because the database may not be reachable then. Each page is built on its first visit after a deploy.
+- **Still built per visit:** the faculty, academic calendar, gallery and visit pages (they read a filter from the address), the admission status page, the parent portal, the sitemap and the whole admin panel.

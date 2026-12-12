@@ -61,6 +61,6 @@ export async function POST(req: NextRequest) {
   } else {
     await createPerson({ ...data, photo: photo ?? "" });
   }
-  revalidatePath("/admin/people");
+  revalidatePath("/", "layout");
   return back(existing ? "saved=1" : "added=1");
 }

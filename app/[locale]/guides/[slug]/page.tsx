@@ -12,8 +12,12 @@ import { visitText } from "@/lib/visitsShared";
 import { AskBand, Related } from "@/components/landing";
 import { Photo, Section, SectionHead } from "@/components/blocks";
 
-export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string; slug: string }> };
+
+// Cached after its first visit, like every other public page.
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;

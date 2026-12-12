@@ -8,7 +8,6 @@ import { AskBand, ExtraSections, FeeTable } from "@/components/landing";
 import { Arrow, PageHero, Section, SectionHead } from "@/components/blocks";
 
 export const generateMetadata = pageMeta("/fees", (t) => ({ title: t.admissions.feesTitle, description: t.admissions.feesYear }));
-export const dynamic = "force-dynamic";
 
 export default async function Fees(props: LocaleParams) {
   const { locale, t, p } = await load(props);

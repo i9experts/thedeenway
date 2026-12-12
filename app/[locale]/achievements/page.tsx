@@ -4,7 +4,6 @@ import { achievementsText, monthYear } from "@/lib/achievementsShared";
 import { AchievementsBrowser } from "@/components/Achievements";
 import { PageHero, Section } from "@/components/blocks";
 
-export const dynamic = "force-dynamic";
 export const generateMetadata = pageMeta("/achievements", () => ({ title: "Achievements", description: "Results, awards and milestones from the students and campuses of The Deenway School." }));
 
 export default async function AchievementsPage(props: LocaleParams) {

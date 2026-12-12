@@ -29,7 +29,7 @@ export async function addStaff(f: FormData) {
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !(ROLES as readonly string[]).includes(role)) back("error=fields");
   if (password.length < MIN_PASSWORD || password.length > 200) back("error=password");
   if (!(await createStaff({ name, email, role: role as Role, password }))) back("error=exists");
-  revalidatePath("/admin/staff");
+  revalidatePath("/", "layout");
   back("added=1");
 }
 
@@ -42,7 +42,7 @@ export async function saveStaff(f: FormData) {
   if (id === me.id && changesAccess) back("error=self");
   if (changesAccess && (role !== "owner" || !active) && (await wouldLockOut(id))) back("error=lastowner");
   await updateStaff(id, { name, role: role as Role, active });
-  revalidatePath("/admin/staff");
+  revalidatePath("/", "layout");
   back("saved=1");
 }
 
@@ -62,7 +62,7 @@ export async function removeStaff(f: FormData) {
   if (id === me.id) back("error=self");
   if (await wouldLockOut(id)) back("error=lastowner");
   await deleteStaff(id);
-  revalidatePath("/admin/staff");
+  revalidatePath("/", "layout");
   back("deleted=1");
 }
 

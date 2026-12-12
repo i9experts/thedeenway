@@ -5,7 +5,6 @@ import { lifeText } from "@/lib/lifeShared";
 import { LifeGroups } from "@/components/Life";
 import { PageHero, Section } from "@/components/blocks";
 
-export const dynamic = "force-dynamic";
 export const generateMetadata = pageMeta("/student-life", () => ({ title: "Student life", description: "Faith, sports, clubs, events and service: student life beyond the classroom at The Deenway School." }));
 
 export default async function StudentLifePage(props: LocaleParams) {

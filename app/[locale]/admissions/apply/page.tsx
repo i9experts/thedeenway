@@ -10,8 +10,6 @@ import { Section } from "@/components/blocks";
 
 export const generateMetadata = pageMeta("/admissions/apply", (t) => ({ title: t.apply.title, description: t.apply.lead }));
 
-// Rendered per request: whether the full online form is available depends on the server's database setting.
-export const dynamic = "force-dynamic";
 
 export default async function Apply(props: LocaleParams) {
   const { t, locale, p } = await load(props);

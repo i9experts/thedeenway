@@ -7,7 +7,6 @@ import { AskBand, ExtraSections, FaqBlock, Related } from "@/components/landing"
 import { Arrow, Check, PageHero, Section, SectionHead } from "@/components/blocks";
 
 export const generateMetadata = pageMeta("/academics/aku-eb", () => ({ title: "AKU-EB", description: "The AKU-EB Secondary School Certificate at The Deenway School." }));
-export const dynamic = "force-dynamic";
 
 export default async function AkuEb(props: LocaleParams) {
   const { locale, t, p } = await load(props);

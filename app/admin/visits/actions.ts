@@ -19,14 +19,14 @@ export async function saveVisit(f: FormData) {
   const status = text(f, "status", 20), day = text(f, "day", 10);
   if (!(VISIT_STATUSES as readonly string[]).includes(status) || !validDay(day)) redirect("/admin/visits?error=date");
   await updateVisit(Number(f.get("id")), { status: status as VisitStatus, day, slot: text(f, "slot", 60), note: text(f, "note", 2000) });
-  revalidatePath("/admin/visits");
+  revalidatePath("/", "layout");
   redirect("/admin/visits?saved=1");
 }
 
 export async function removeVisit(f: FormData) {
   await requireAdmin();
   await deleteVisit(Number(f.get("id")));
-  revalidatePath("/admin/visits");
+  revalidatePath("/", "layout");
   redirect("/admin/visits?deleted=1");
 }
 

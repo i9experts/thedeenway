@@ -6,7 +6,6 @@ import { facilitiesText } from "@/lib/facilitiesShared";
 import { FacilitiesBrowser } from "@/components/Facilities";
 import { PageHero, Section } from "@/components/blocks";
 
-export const dynamic = "force-dynamic";
 export const generateMetadata = pageMeta("/facilities", () => ({ title: "Campus facilities", description: "Classrooms, labs, libraries and other facilities at the campuses of The Deenway School." }));
 
 export default async function FacilitiesPage(props: LocaleParams) {

@@ -110,7 +110,7 @@ export async function createReel(formData: FormData) {
     await addReel({ ...parsed, title: urls.length === 1 ? title : "", campus, showOnHome });
     added++;
   }
-  revalidatePath("/admin");
+  revalidatePath("/", "layout");
   const q = new URLSearchParams({ added: String(added) });
   if (rejected.length) q.set("rejected", String(rejected.length));
   redirect(`/admin?${q}`);
@@ -125,7 +125,7 @@ export async function saveReel(formData: FormData) {
     campus: CAMPUSES.has(campusRaw) ? campusRaw : null,
     showOnHome: formData.get("showOnHome") === "on",
   });
-  revalidatePath("/admin");
+  revalidatePath("/", "layout");
   redirect("/admin?saved=1");
 }
 
@@ -133,7 +133,7 @@ export async function removeReel(formData: FormData) {
   await requireAdmin("content");
   const removed = await deleteReel(Number(formData.get("id")));
   if (removed?.platform === "upload") await removeUpload(removed.url);
-  revalidatePath("/admin");
+  revalidatePath("/", "layout");
   redirect("/admin?deleted=1");
 }
 
@@ -141,7 +141,7 @@ export async function reorderReel(formData: FormData) {
   await requireAdmin("content");
   const dir = formData.get("dir") === "up" ? -1 : 1;
   await moveReel(Number(formData.get("id")), dir);
-  revalidatePath("/admin");
+  revalidatePath("/", "layout");
   redirect("/admin");
 }
 
@@ -158,7 +158,7 @@ export async function saveApplication(formData: FormData) {
     public_message: String(formData.get("public_message") ?? "").trim().slice(0, 1000),
     internal_note: String(formData.get("internal_note") ?? "").trim().slice(0, 2000),
   });
-  revalidatePath("/admin/admissions");
+  revalidatePath("/", "layout");
   redirect(`/admin/admissions/${id}?saved=1`);
 }
 
@@ -166,14 +166,14 @@ export async function removePerson(formData: FormData) {
   await requireAdmin("content");
   const gone = await deletePerson(Number(formData.get("id")));
   if (gone?.photo.startsWith("/media/")) await removeUpload(gone.photo);
-  revalidatePath("/admin/people");
+  revalidatePath("/", "layout");
   redirect("/admin/people?deleted=1");
 }
 
 export async function reorderPerson(formData: FormData) {
   await requireAdmin("content");
   await movePerson(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
-  revalidatePath("/admin/people");
+  revalidatePath("/", "layout");
   redirect("/admin/people");
 }
 
@@ -186,21 +186,21 @@ export async function saveTestimonial(formData: FormData) {
   const id = Number(formData.get("id"));
   if (id) await updateTestimonial(id, data);
   else await createTestimonial(data);
-  revalidatePath("/admin/testimonials");
+  revalidatePath("/", "layout");
   redirect(`/admin/testimonials?${id ? "saved" : "added"}=1`);
 }
 
 export async function removeTestimonial(formData: FormData) {
   await requireAdmin("content");
   await deleteTestimonial(Number(formData.get("id")));
-  revalidatePath("/admin/testimonials");
+  revalidatePath("/", "layout");
   redirect("/admin/testimonials?deleted=1");
 }
 
 export async function reorderTestimonial(formData: FormData) {
   await requireAdmin("content");
   await moveTestimonial(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
-  revalidatePath("/admin/testimonials");
+  revalidatePath("/", "layout");
   redirect("/admin/testimonials");
 }
 
@@ -208,7 +208,7 @@ export async function removePost(formData: FormData) {
   await requireAdmin("content");
   const gone = await deletePost(Number(formData.get("id")));
   if (gone?.image.startsWith("/media/")) await removeUpload(gone.image);
-  revalidatePath("/admin/news");
+  revalidatePath("/", "layout");
   redirect("/admin/news?deleted=1");
 }
 
@@ -219,7 +219,7 @@ export async function savePhoto(formData: FormData) {
     caption: String(formData.get("caption") ?? "").trim().slice(0, 200),
     show_on_home: formData.get("showOnHome") === "on",
   });
-  revalidatePath("/admin/gallery");
+  revalidatePath("/", "layout");
   redirect("/admin/gallery?saved=1");
 }
 
@@ -227,14 +227,14 @@ export async function removePhoto(formData: FormData) {
   await requireAdmin("content");
   const gone = await deletePhoto(Number(formData.get("id")));
   if (gone) for (const f of [gone.src, gone.thumb]) if (f.startsWith("/media/")) await removeUpload(f);
-  revalidatePath("/admin/gallery");
+  revalidatePath("/", "layout");
   redirect("/admin/gallery?deleted=1");
 }
 
 export async function reorderPhoto(formData: FormData) {
   await requireAdmin("content");
   await movePhoto(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
-  revalidatePath("/admin/gallery");
+  revalidatePath("/", "layout");
   redirect("/admin/gallery");
 }
 
@@ -248,7 +248,7 @@ export async function importSitePhotos() {
     await addPhoto({ src: b.src, thumb: b.thumb, album: "", caption: "", w: b.w, h: b.h, show_on_home: true });
     added++;
   }
-  revalidatePath("/admin/gallery");
+  revalidatePath("/", "layout");
   redirect(`/admin/gallery?added=${added}`);
 }
 
@@ -263,7 +263,7 @@ export async function saveDoc(formData: FormData) {
     category: (DOC_CATEGORIES as readonly string[]).includes(cat) ? (cat as DocCategory) : "other",
     published: formData.get("published") === "on",
   });
-  revalidatePath("/admin/downloads");
+  revalidatePath("/", "layout");
   redirect("/admin/downloads?saved=1");
 }
 
@@ -274,14 +274,14 @@ export async function removeDoc(formData: FormData) {
   if (gone && /^[a-f0-9]{32}\.(pdf|docx|xlsx|pptx)$/.test(gone.file) && process.env.UPLOAD_DIR) {
     await unlink(nodePath.join(process.env.UPLOAD_DIR, "docs", gone.file)).catch(() => undefined);
   }
-  revalidatePath("/admin/downloads");
+  revalidatePath("/", "layout");
   redirect("/admin/downloads?deleted=1");
 }
 
 export async function reorderDoc(formData: FormData) {
   await requireAdmin("content");
   await moveDoc(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
-  revalidatePath("/admin/downloads");
+  revalidatePath("/", "layout");
   redirect("/admin/downloads");
 }
 
@@ -296,7 +296,7 @@ export async function importBuiltinDocs() {
     await addDoc({ title: b.title, description: "", category: b.category, file: b.file, ext: "pdf", size: Math.round(mb * 1024 * 1024), published: true });
     added++;
   }
-  revalidatePath("/admin/downloads");
+  revalidatePath("/", "layout");
   redirect(`/admin/downloads?added=${added}`);
 }
 
@@ -316,14 +316,14 @@ export async function saveEntry(formData: FormData) {
   const id = Number(formData.get("id"));
   if (id) await updateEntry(id, data);
   else await createEntry(data);
-  revalidatePath("/admin/calendar");
+  revalidatePath("/", "layout");
   redirect(`/admin/calendar?${id ? "saved" : "added"}=1`);
 }
 
 export async function removeEntry(formData: FormData) {
   await requireAdmin("content");
   await deleteEntry(Number(formData.get("id")));
-  revalidatePath("/admin/calendar");
+  revalidatePath("/", "layout");
   redirect("/admin/calendar?deleted=1");
 }
 
@@ -343,14 +343,14 @@ export async function saveJobPost(formData: FormData) {
     summary: get("summary", 300), description: get("description", 5000), requirements: get("requirements", 5000), deadline,
     published: formData.get("published") === "on",
   });
-  revalidatePath("/admin/careers");
+  revalidatePath("/", "layout");
   redirect(`/admin/careers?${id ? "saved" : "added"}=1`);
 }
 
 export async function removeJob(formData: FormData) {
   await requireAdmin("enquiries");
   await deleteJob(Number(formData.get("id")));
-  revalidatePath("/admin/careers");
+  revalidatePath("/", "layout");
   redirect("/admin/careers?deleted=1");
 }
 
@@ -358,7 +358,7 @@ export async function saveCandidate(formData: FormData) {
   await requireAdmin("enquiries");
   const status = String(formData.get("status"));
   if ((CAND_STATUSES as readonly string[]).includes(status)) await updateCandidate(Number(formData.get("id")), status as CandStatus, String(formData.get("note") ?? "").trim().slice(0, 2000));
-  revalidatePath("/admin/careers");
+  revalidatePath("/", "layout");
   redirect("/admin/careers?saved=1#applicants");
 }
 
@@ -366,7 +366,7 @@ export async function removeCandidate(formData: FormData) {
   await requireAdmin("enquiries");
   const gone = await deleteCandidate(Number(formData.get("id")));
   if (gone && /^[a-f0-9]{32}\.(pdf|docx)$/.test(gone.cv) && process.env.UPLOAD_DIR) await unlink(nodePath.join(process.env.UPLOAD_DIR, "cv", gone.cv)).catch(() => undefined);
-  revalidatePath("/admin/careers");
+  revalidatePath("/", "layout");
   redirect("/admin/careers?deleted=1#applicants");
 }
 
@@ -374,14 +374,14 @@ export async function saveMessage(formData: FormData) {
   await requireAdmin("enquiries");
   const status = String(formData.get("status"));
   if ((MSG_STATUSES as readonly string[]).includes(status)) await updateMessage(Number(formData.get("id")), status as MsgStatus, String(formData.get("note") ?? "").trim().slice(0, 2000));
-  revalidatePath("/admin/messages");
+  revalidatePath("/", "layout");
   redirect("/admin/messages?saved=1");
 }
 
 export async function removeMessage(formData: FormData) {
   await requireAdmin("enquiries");
   await deleteMessage(Number(formData.get("id")));
-  revalidatePath("/admin/messages");
+  revalidatePath("/", "layout");
   redirect("/admin/messages?deleted=1");
 }
 
@@ -394,21 +394,21 @@ export async function saveFaq(formData: FormData) {
   const id = Number(formData.get("id"));
   if (id) await updateFaq(id, data);
   else await createFaq(data);
-  revalidatePath("/admin/faqs");
+  revalidatePath("/", "layout");
   redirect(`/admin/faqs?${id ? "saved" : "added"}=1`);
 }
 
 export async function removeFaq(formData: FormData) {
   await requireAdmin("content");
   await deleteFaq(Number(formData.get("id")));
-  revalidatePath("/admin/faqs");
+  revalidatePath("/", "layout");
   redirect("/admin/faqs?deleted=1");
 }
 
 export async function reorderFaq(formData: FormData) {
   await requireAdmin("content");
   await moveFaq(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
-  revalidatePath("/admin/faqs");
+  revalidatePath("/", "layout");
   redirect("/admin/faqs");
 }
 
@@ -422,7 +422,7 @@ export async function importBuiltinFaqs() {
     await createFaq({ question: b.q, answer: b.a, category: "admissions", published: true, show_on_home: true });
     added++;
   }
-  revalidatePath("/admin/faqs");
+  revalidatePath("/", "layout");
   redirect(`/admin/faqs?added=${added}`);
 }
 
@@ -435,7 +435,7 @@ export async function changeAlumStatus(formData: FormData) {
   // Self-registered alumni are only shown publicly if they gave permission.
   if (status === "published" && a.source === "self" && !a.consent) redirect("/admin/alumni?error=consent");
   await setAlumStatus(id, status as AlumStatus);
-  revalidatePath("/admin/alumni");
+  revalidatePath("/", "layout");
   redirect("/admin/alumni?saved=1");
 }
 
@@ -443,14 +443,14 @@ export async function removeAlum(formData: FormData) {
   await requireAdmin("enquiries");
   const gone = await deleteAlum(Number(formData.get("id")));
   if (gone?.photo.startsWith("/media/")) await removeUpload(gone.photo);
-  revalidatePath("/admin/alumni");
+  revalidatePath("/", "layout");
   redirect("/admin/alumni?deleted=1");
 }
 
 export async function reorderAlum(formData: FormData) {
   await requireAdmin("enquiries");
   await moveAlum(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
-  revalidatePath("/admin/alumni");
+  revalidatePath("/", "layout");
   redirect("/admin/alumni");
 }
 
@@ -458,7 +458,7 @@ export async function removeAchievement(formData: FormData) {
   await requireAdmin("content");
   const gone = await deleteAchievement(Number(formData.get("id")));
   if (gone?.photo.startsWith("/media/")) await removeUpload(gone.photo);
-  revalidatePath("/admin/achievements");
+  revalidatePath("/", "layout");
   redirect("/admin/achievements?deleted=1");
 }
 
@@ -466,14 +466,14 @@ export async function removeLife(formData: FormData) {
   await requireAdmin("content");
   const gone = await deleteLife(Number(formData.get("id")));
   if (gone?.photo.startsWith("/media/")) await removeUpload(gone.photo);
-  revalidatePath("/admin/student-life");
+  revalidatePath("/", "layout");
   redirect("/admin/student-life?deleted=1");
 }
 
 export async function reorderLife(formData: FormData) {
   await requireAdmin("content");
   await moveLife(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
-  revalidatePath("/admin/student-life");
+  revalidatePath("/", "layout");
   redirect("/admin/student-life");
 }
 
@@ -487,7 +487,7 @@ export async function importBuiltinLife() {
     await createLife({ title: b.title, body: b.text, category: BUILTIN_LIFE_CATS[i] ?? "clubs", photo: `site:${b.image}`, published: true, show_on_home: true });
     added++;
   }
-  revalidatePath("/admin/student-life");
+  revalidatePath("/", "layout");
   redirect(`/admin/student-life?added=${added}`);
 }
 
@@ -495,14 +495,14 @@ export async function removeFacility(formData: FormData) {
   await requireAdmin("content");
   const gone = await deleteFacility(Number(formData.get("id")));
   if (gone?.photo.startsWith("/media/")) await removeUpload(gone.photo);
-  revalidatePath("/admin/facilities");
+  revalidatePath("/", "layout");
   redirect("/admin/facilities?deleted=1");
 }
 
 export async function reorderFacility(formData: FormData) {
   await requireAdmin("content");
   await moveFacility(Number(formData.get("id")), formData.get("dir") === "up" ? -1 : 1);
-  revalidatePath("/admin/facilities");
+  revalidatePath("/", "layout");
   redirect("/admin/facilities");
 }
 
@@ -516,6 +516,6 @@ export async function importBuiltinFacilities() {
     await createFacility({ title: b.title, body: b.text, campus: null, photo: `site:${b.image}`, published: true });
     added++;
   }
-  revalidatePath("/admin/facilities");
+  revalidatePath("/", "layout");
   redirect(`/admin/facilities?added=${added}`);
 }

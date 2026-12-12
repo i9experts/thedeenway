@@ -49,6 +49,6 @@ export async function POST(req: NextRequest) {
     campus: CAMPUSES.has(campusRaw) ? campusRaw : null,
     showOnHome: form.get("showOnHome") === "on",
   });
-  revalidatePath("/admin");
+  revalidatePath("/", "layout");
   return back(req, "added=1");
 }

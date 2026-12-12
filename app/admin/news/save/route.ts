@@ -65,6 +65,6 @@ export async function POST(req: NextRequest) {
   } else {
     await createPost({ ...data, image: image ?? "" });
   }
-  revalidatePath("/admin/news");
+  revalidatePath("/", "layout");
   return back(existing ? "saved=1" : "added=1");
 }

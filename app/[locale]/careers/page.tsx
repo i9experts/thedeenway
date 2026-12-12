@@ -8,7 +8,6 @@ import { dbConfigured } from "@/lib/db";
 import JobApplyForm from "@/components/JobApplyForm";
 import { Arrow, PageHero, Section, SectionHead, Star } from "@/components/blocks";
 
-export const dynamic = "force-dynamic";
 export const generateMetadata = pageMeta("/careers", () => ({ title: "Careers", description: "Teaching and staff positions at The Deenway School in Karachi and Faisalabad." }));
 
 export default async function Careers(props: LocaleParams) {

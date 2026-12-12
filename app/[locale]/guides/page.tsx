@@ -6,7 +6,6 @@ import { formatDay } from "@/lib/newsShared";
 import { Arrow, PageHero, Photo, Section } from "@/components/blocks";
 
 export const generateMetadata = pageMeta("/guides", () => ({ title: "Parent guides", description: "Practical guides for families from The Deenway School." }));
-export const dynamic = "force-dynamic";
 
 export default async function Guides(props: LocaleParams) {
   const { locale, p } = await load(props);

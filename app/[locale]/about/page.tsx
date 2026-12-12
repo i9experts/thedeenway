@@ -7,8 +7,6 @@ import { Check, PageHero, Photo, Section, SectionHead, Star } from "@/components
 
 export const generateMetadata = pageMeta("/about", (t) => ({ title: t.nav.about, description: t.about.lead }));
 
-// Rendered per request so facilities edited in the admin panel appear straight away.
-export const dynamic = "force-dynamic";
 
 export default async function About(props: LocaleParams) {
   const { t, p, locale } = await load(props);

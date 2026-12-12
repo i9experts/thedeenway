@@ -4,7 +4,6 @@ import { DOC_CATEGORIES, downloadsText } from "@/lib/downloadsShared";
 import DocList from "@/components/DocList";
 import { PageHero, Section } from "@/components/blocks";
 
-export const dynamic = "force-dynamic";
 export const generateMetadata = pageMeta("/downloads", () => ({ title: "Downloads", description: "Handbooks, assessment outlines, forms and other documents from The Deenway School." }));
 
 export default async function Downloads(props: LocaleParams) {

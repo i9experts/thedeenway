@@ -6,8 +6,6 @@ import { newsText } from "@/lib/newsShared";
 
 export const generateMetadata = pageMeta("/news", (t) => ({ title: t.nav.news, description: t.news.lead }));
 
-// Rendered per request so new posts appear straight away.
-export const dynamic = "force-dynamic";
 
 export default async function News(props: LocaleParams) {
   const { t, locale } = await load(props);

@@ -13,8 +13,6 @@ import { Arrow, DownloadIcon, PageHero, Section, SectionHead } from "@/component
 
 export const generateMetadata = pageMeta("/admissions", (t) => ({ title: t.nav.admissions, description: t.admissions.lead }));
 
-// Rendered per request so documents added in the admin panel appear straight away.
-export const dynamic = "force-dynamic";
 
 export default async function Admissions(props: LocaleParams) {
   const { locale, t, p } = await load(props);

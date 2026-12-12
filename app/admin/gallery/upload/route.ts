@@ -60,6 +60,6 @@ export async function POST(req: NextRequest) {
       skipped++;
     }
   }
-  revalidatePath("/admin/gallery");
+  revalidatePath("/", "layout");
   return back(`added=${added}${skipped ? `&skipped=${skipped}` : ""}`);
 }

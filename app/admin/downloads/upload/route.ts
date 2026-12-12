@@ -50,6 +50,6 @@ export async function POST(req: NextRequest) {
     size: data.length,
     published: form.get("published") === "on",
   });
-  revalidatePath("/admin/downloads");
+  revalidatePath("/", "layout");
   return back("added=1");
 }

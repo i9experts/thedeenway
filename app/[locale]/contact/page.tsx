@@ -10,8 +10,6 @@ import { dbConfigured } from "@/lib/db";
 
 export const generateMetadata = pageMeta("/contact", (t) => ({ title: t.nav.contact, description: t.contact.lead }));
 
-// Rendered per request: the form appears only when the server can save messages.
-export const dynamic = "force-dynamic";
 
 export default async function Contact(props: LocaleParams) {
   const { t, locale } = await load(props);

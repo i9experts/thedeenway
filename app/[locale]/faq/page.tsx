@@ -5,7 +5,6 @@ import { faqText } from "@/lib/faqShared";
 import { FaqBrowser } from "@/components/Faq";
 import { PageHero, Section } from "@/components/blocks";
 
-export const dynamic = "force-dynamic";
 export const generateMetadata = pageMeta("/faq", () => ({ title: "Frequently asked questions", description: "Answers to common questions about admissions, academics, fees and school life at The Deenway School." }));
 
 export default async function FaqPage(props: LocaleParams) {

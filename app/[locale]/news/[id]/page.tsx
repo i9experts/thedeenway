@@ -7,8 +7,12 @@ import { publicPost } from "@/lib/news";
 import { formatDay, newsText } from "@/lib/newsShared";
 import { Arrow, Section } from "@/components/blocks";
 
-export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string; id: string }> };
+
+// Cached after its first visit, like every other public page.
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, id } = await params;

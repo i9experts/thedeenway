@@ -19,8 +19,12 @@ import { CAMPUS_PAGE_IDS, landingText } from "@/lib/landingShared";
 import { AskBand, ExtraSections, Related } from "@/components/landing";
 import { Arrow, PageHero, Section, SectionHead } from "@/components/blocks";
 
-export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string; id: string }> };
+
+// Cached after its first visit, like every other public page.
+export function generateStaticParams() {
+  return [];
+}
 const isCampus = (s: string): s is CampusId => (CAMPUS_PAGE_IDS as readonly string[]).includes(s);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

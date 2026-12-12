@@ -18,8 +18,6 @@ const icons = [
   "M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z",
 ];
 
-// Rendered per request so documents added in the admin panel appear straight away.
-export const dynamic = "force-dynamic";
 
 export default async function Parents(props: LocaleParams) {
   const { t, p, locale } = await load(props);

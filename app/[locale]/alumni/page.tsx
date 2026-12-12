@@ -6,7 +6,6 @@ import { alumniText } from "@/lib/alumniShared";
 import { AlumCard, AlumniForm } from "@/components/Alumni";
 import { PageHero, Section } from "@/components/blocks";
 
-export const dynamic = "force-dynamic";
 export const generateMetadata = pageMeta("/alumni", () => ({ title: "Alumni", description: "The Deenway School alumni: stories from former students, and how to join the alumni network." }));
 
 export default async function AlumniPage(props: LocaleParams) {
